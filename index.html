@@ -3,1795 +3,1120 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎮 Хакерите на Югоизточния район — MULTIPLAYER</title>
+<title>🎮 Хакерите на Югоизточния район</title>
 <style>
-/* ==================== GLOBAL / HOST / PLAYER STYLES ==================== */
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap');
 
-* { margin:0; padding:0; box-sizing:border-box; }
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--neon-blue:#00f0ff;--neon-green:#39ff14;--neon-pink:#ff006e;--neon-yellow:#ffd000;--neon-purple:#b026ff;--neon-orange:#ff6600;--dark-bg:#0a0a1a;--panel-bg:rgba(10,10,40,0.9);--card-bg:rgba(20,20,60,0.95)}
+body{font-family:'Rajdhani',sans-serif;background:var(--dark-bg);color:#e0e0e0;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at 20% 50%,rgba(0,240,255,0.08) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(176,38,255,0.08) 0%,transparent 50%),radial-gradient(ellipse at 50% 80%,rgba(57,255,20,0.05) 0%,transparent 50%);z-index:-2}
+body::after{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background-image:linear-gradient(rgba(0,240,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,0.03) 1px,transparent 1px);background-size:50px 50px;z-index:-1;animation:gridScroll 20s linear infinite}
+@keyframes gridScroll{0%{transform:translate(0,0)}100%{transform:translate(50px,50px)}}
 
-:root {
-    --neon-blue:#00f0ff; --neon-green:#39ff14; --neon-pink:#ff006e;
-    --neon-yellow:#ffd000; --neon-purple:#b026ff; --neon-orange:#ff6600;
-    --dark-bg:#0a0a1a; --panel-bg:rgba(10,10,40,0.85); --card-bg:rgba(20,20,60,0.9);
-}
+.screen{display:none;min-height:100vh;padding:15px}
+.screen.active{display:flex;flex-direction:column;align-items:center;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
 
-body { font-family:'Rajdhani',sans-serif; background:var(--dark-bg); color:#e0e0e0; min-height:100vh; overflow-x:hidden; }
+/* ===== ROLE SELECT ===== */
+#roleScreen{justify-content:center;text-align:center}
+.role-title{font-family:'Orbitron',monospace;font-size:clamp(1.5rem,4vw,2.8rem);font-weight:900;text-transform:uppercase;background:linear-gradient(135deg,var(--neon-blue),var(--neon-purple),var(--neon-pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}
+.role-subtitle{font-family:'Orbitron',monospace;font-size:clamp(.8rem,2vw,1.1rem);color:var(--neon-green);margin-bottom:30px;letter-spacing:3px}
+.role-cards{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;max-width:700px}
+.role-card{background:var(--panel-bg);border:2px solid rgba(0,240,255,.2);border-radius:20px;padding:30px 25px;width:280px;cursor:pointer;transition:all .3s;text-align:center}
+.role-card:hover{transform:translateY(-5px);box-shadow:0 10px 40px rgba(0,240,255,.3);border-color:var(--neon-blue)}
+.role-card.host-card:hover{border-color:var(--neon-purple);box-shadow:0 10px 40px rgba(176,38,255,.3)}
+.role-icon{font-size:50px;margin-bottom:12px}
+.role-name{font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--neon-blue);margin-bottom:8px}
+.role-desc{font-size:.85rem;color:rgba(255,255,255,.6);line-height:1.4}
+.logo-map{width:150px;height:150px;border:2px solid var(--neon-blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:60px;background:radial-gradient(circle,rgba(0,240,255,.1),transparent);margin:0 auto 20px;position:relative}
+.logo-map::after{content:'';position:absolute;top:50%;left:50%;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--neon-blue),transparent);transform-origin:left center;animation:radarLine 4s linear infinite}
+@keyframes radarLine{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
 
-/* Animated background grid */
-body::before {
-    content:''; position:fixed; top:0;left:0; width:100%;height:100%;
-    background:
-        radial-gradient(ellipse at 20% 50%, rgba(0,240,255,0.08) 0%, transparent 50%),
-        radial-gradient(ellipse at 80% 20%, rgba(176,38,255,0.08) 0%, transparent 50%),
-        radial-gradient(ellipse at 50% 80%, rgba(57,255,20,0.05) 0%, transparent 50%);
-    z-index:-2; animation:bgPulse 8s ease-in-out infinite alternate;
-}
-@keyframes bgPulse { 0%{opacity:0.6} 100%{opacity:1} }
+/* ===== HOST SETUP ===== */
+#hostSetupScreen{justify-content:center;text-align:center}
+.setup-panel{background:var(--panel-bg);border:1px solid rgba(0,240,255,.3);border-radius:15px;padding:25px;width:95%;max-width:500px;text-align:left}
+.setup-panel h3{font-family:'Orbitron',monospace;color:var(--neon-blue);margin-bottom:15px;font-size:1rem;text-align:center}
+.input-group{margin-bottom:12px}
+.input-group label{display:block;color:var(--neon-green);margin-bottom:5px;font-size:.85rem}
+.input-group input{width:100%;padding:10px 14px;background:rgba(0,240,255,.05);border:1px solid rgba(0,240,255,.3);border-radius:8px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:1rem;outline:none;transition:all .3s}
+.input-group input:focus{border-color:var(--neon-blue);box-shadow:0 0 15px rgba(0,240,255,.3)}
+.count-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.count-btn{padding:8px 16px;background:rgba(0,240,255,.1);border:1px solid rgba(0,240,255,.3);border-radius:8px;color:var(--neon-blue);font-family:'Orbitron',monospace;font-size:.9rem;cursor:pointer;transition:all .3s}
+.count-btn:hover,.count-btn.active{background:rgba(0,240,255,.3);box-shadow:0 0 15px rgba(0,240,255,.4);transform:scale(1.05)}
+.player-names{margin-top:12px;max-height:250px;overflow-y:auto}
+.pname-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.pname-row span{font-family:'Orbitron',monospace;font-size:.75rem;min-width:28px}
+.pname-row input{flex:1;padding:8px 10px;background:rgba(0,240,255,.05);border:1px solid rgba(0,240,255,.2);border-radius:6px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:.9rem;outline:none}
 
-body::after {
-    content:''; position:fixed; top:0;left:0; width:100%;height:100%;
-    background-image:
-        linear-gradient(rgba(0,240,255,0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,240,255,0.03) 1px, transparent 1px);
-    background-size:50px 50px; z-index:-1; animation:gridScroll 20s linear infinite;
-}
-@keyframes gridScroll { 0%{transform:translate(0,0)} 100%{transform:translate(50px,50px)} }
+.game-code-display{margin-top:20px;padding:20px;background:rgba(57,255,20,.05);border:2px solid rgba(57,255,20,.3);border-radius:15px;text-align:center}
+.code-label{font-family:'Orbitron',monospace;color:var(--neon-green);font-size:.85rem;margin-bottom:8px}
+.code-value{font-family:'Orbitron',monospace;font-size:2.5rem;color:var(--neon-yellow);letter-spacing:6px;text-shadow:0 0 20px rgba(255,208,0,.4);margin-bottom:8px;user-select:all}
+.code-url{font-size:.7rem;color:rgba(255,255,255,.5);word-break:break-all;margin-bottom:10px}
+.qr-img{width:160px;height:160px;background:#fff;border-radius:10px;padding:5px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.qr-img img{width:100%;height:100%;image-rendering:pixelated}
 
-/* Screens */
-.screen { display:none; min-height:100vh; padding:20px; }
-.screen.active { display:flex; flex-direction:column; align-items:center; animation:fadeIn 0.5s ease; }
-@keyframes fadeIn { from{opacity:0; transform:translateY(20px)} to{opacity:1; transform:translateY(0)} }
+.btn{padding:12px 28px;font-family:'Orbitron',monospace;font-size:.9rem;font-weight:700;border:none;border-radius:10px;cursor:pointer;transition:all .3s;text-transform:uppercase;letter-spacing:2px}
+.btn-primary{background:linear-gradient(135deg,var(--neon-blue),var(--neon-purple));color:#fff;box-shadow:0 0 20px rgba(0,240,255,.3)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 5px 25px rgba(0,240,255,.5)}
+.btn-success{background:linear-gradient(135deg,var(--neon-green),#00aa00);color:#000}
+.btn-danger{background:linear-gradient(135deg,var(--neon-pink),#ff4444);color:#fff}
+.btn-small{padding:8px 16px;font-size:.75rem}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
 
-/* ==================== START SCREEN (LOBBY) ==================== */
-#startScreen { justify-content:center; text-align:center; }
-.game-title {
-    font-family:'Orbitron',monospace; font-size:clamp(1.8rem,5vw,3.5rem); font-weight:900; text-transform:uppercase;
-    background:linear-gradient(135deg,var(--neon-blue),var(--neon-purple),var(--neon-pink));
-    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
-    margin-bottom:10px; text-shadow:0 0 40px rgba(0,240,255,0.3);
-    animation:titleGlow 3s ease-in-out infinite alternate;
-}
-@keyframes titleGlow { 0%{filter:brightness(1)} 100%{filter:brightness(1.3)} }
-.game-subtitle { font-family:'Orbitron',monospace; font-size:clamp(0.9rem,2.5vw,1.3rem); color:var(--neon-green); margin-bottom:30px; letter-spacing:3px; }
+/* ===== PLAYER JOIN ===== */
+#playerJoinScreen{justify-content:center;text-align:center}
+.join-panel{background:var(--panel-bg);border:1px solid rgba(57,255,20,.3);border-radius:15px;padding:25px;width:95%;max-width:400px}
+.join-panel h3{font-family:'Orbitron',monospace;color:var(--neon-green);margin-bottom:15px;font-size:1rem;text-align:center}
+.join-status{margin-top:12px;padding:10px;border-radius:8px;text-align:center;font-size:.85rem}
+.join-waiting{background:rgba(255,208,0,.1);border:1px solid rgba(255,208,0,.3);color:var(--neon-yellow)}
+.join-connected{background:rgba(57,255,20,.1);border:1px solid rgba(57,255,20,.3);color:var(--neon-green)}
+.join-error{background:rgba(255,0,110,.1);border:1px solid rgba(255,0,110,.3);color:var(--neon-pink)}
 
-.logo-container { position:relative; margin-bottom:25px; }
-.logo-map {
-    width:180px; height:180px; border:2px solid var(--neon-blue); border-radius:50%;
-    display:flex; align-items:center; justify-content:center; font-size:70px;
-    background:radial-gradient(circle, rgba(0,240,255,0.1), transparent);
-    animation:radarSpin 4s linear infinite; position:relative;
-}
-.logo-map::after {
-    content:''; position:absolute; top:50%; left:50%; width:100%; height:2px;
-    background:linear-gradient(90deg, transparent, var(--neon-blue), transparent);
-    transform-origin:left center; animation:radarLine 4s linear infinite;
-}
-@keyframes radarSpin { 0%{box-shadow:0 0 20px rgba(0,240,255,0.3)} 50%{box-shadow:0 0 40px rgba(0,240,255,0.6)} 100%{box-shadow:0 0 20px rgba(0,240,255,0.3)} }
-@keyframes radarLine { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+/* ===== HOST GAME SCREEN ===== */
+#hostGameScreen{padding:10px}
+.host-header{width:100%;max-width:1400px;display:flex;justify-content:space-between;align-items:center;padding:10px 20px;background:var(--panel-bg);border:1px solid rgba(0,240,255,.2);border-radius:12px;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.host-title{font-family:'Orbitron',monospace;color:var(--neon-blue);font-size:clamp(.8rem,2vw,1.2rem)}
+.host-round{font-family:'Orbitron',monospace;color:var(--neon-yellow);font-size:clamp(.7rem,1.5vw,.9rem)}
 
-.lobby-container {
-    display:grid; grid-template-columns: 1fr 1fr; gap:20px; width:95%; max-width:1100px;
-}
-@media (max-width:800px){ .lobby-container { grid-template-columns: 1fr; } }
+.host-body{width:100%;max-width:1400px;display:grid;grid-template-columns:300px 1fr 300px;gap:12px;flex:1}
+@media(max-width:1000px){.host-body{grid-template-columns:1fr}}
 
-.panel {
-    background:var(--panel-bg); border:1px solid rgba(0,240,255,0.3); border-radius:15px;
-    padding:25px; backdrop-filter: blur(10px);
-}
-.panel h3 { font-family:'Orbitron',monospace; color:var(--neon-blue); margin-bottom:15px; font-size:1.1rem; }
+.host-panel{background:var(--panel-bg);border:1px solid rgba(0,240,255,.2);border-radius:12px;padding:15px;overflow-y:auto;max-height:78vh}
+.host-panel h3{font-family:'Orbitron',monospace;font-size:.85rem;margin-bottom:10px;text-align:center;padding-bottom:8px;border-bottom:1px solid rgba(0,240,255,.15)}
 
-.input-group { margin-bottom:12px; }
-.input-group label { display:block; color:var(--neon-green); margin-bottom:5px; font-size:0.9rem; }
-.input-group input, .input-group select {
-    width:100%; padding:12px 15px; background:rgba(0,240,255,0.05);
-    border:1px solid rgba(0,240,255,0.3); border-radius:8px; color:#fff;
-    font-family:'Rajdhani',sans-serif; font-size:1rem; outline:none; transition:all 0.3s;
-}
-.input-group input:focus, .input-group select:focus { border-color:var(--neon-blue); box-shadow:0 0 15px rgba(0,240,255,0.3); }
+/* Scoreboard items */
+.sb-item{padding:8px 10px;margin-bottom:5px;background:rgba(0,240,255,.03);border:1px solid rgba(0,240,255,.1);border-radius:8px;transition:all .3s}
+.sb-item.active-player{border-color:var(--neon-green);box-shadow:0 0 10px rgba(57,255,20,.2);background:rgba(57,255,20,.03)}
+.sb-item.hacked{border-color:var(--neon-pink);animation:hackFlash .4s ease 3}
+@keyframes hackFlash{0%,100%{background:rgba(255,0,110,.03)}50%{background:rgba(255,0,110,.15)}}
+.sb-name{font-weight:700;color:var(--neon-blue);font-size:.85rem;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.sb-stats{display:flex;gap:6px;margin-top:3px;flex-wrap:wrap}
+.sb-stat{padding:2px 6px;border-radius:4px;font-size:.65rem}
+.s-credits{background:rgba(255,208,0,.12);color:var(--neon-yellow)}
+.s-ports{background:rgba(0,240,255,.12);color:var(--neon-blue)}
+.s-tourists{background:rgba(255,0,110,.12);color:var(--neon-pink)}
+.s-resources{background:rgba(57,255,20,.12);color:var(--neon-green)}
+.sb-extra{font-size:.6rem;color:var(--neon-orange);margin-top:2px}
 
-.player-count-btns { display:flex; gap:8px; flex-wrap:wrap; }
-.count-btn {
-    padding:8px 16px; background:rgba(0,240,255,0.1); border:1px solid rgba(0,240,255,0.3);
-    border-radius:8px; color:var(--neon-blue); font-family:'Orbitron',monospace; font-size:0.9rem;
-    cursor:pointer; transition:all 0.3s;
-}
-.count-btn:hover, .count-btn.active { background:rgba(0,240,255,0.3); box-shadow:0 0 20px rgba(0,240,255,0.4); transform:scale(1.05); }
+/* Live center */
+.live-center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.live-timer{font-family:'Orbitron',monospace;font-size:clamp(3rem,8vw,6rem);color:var(--neon-yellow);margin:10px 0;text-shadow:0 0 30px rgba(255,208,0,.3)}
+.live-timer.warn{color:var(--neon-pink);animation:timerBlink .5s ease infinite}
+@keyframes timerBlink{0%,100%{opacity:1}50%{opacity:.3}}
+.live-player{font-family:'Orbitron',monospace;color:var(--neon-green);font-size:clamp(1rem,3vw,1.8rem);padding:8px 20px;background:rgba(57,255,20,.08);border:1px solid rgba(57,255,20,.3);border-radius:10px;margin-bottom:10px}
+.live-question{font-size:clamp(1rem,2.5vw,1.4rem);color:#fff;line-height:1.4;margin:15px 0;min-height:60px}
+.live-category{font-family:'Orbitron',monospace;font-size:.7rem;color:var(--neon-purple);text-transform:uppercase;letter-spacing:2px}
+.live-boss{font-family:'Orbitron',monospace;color:var(--neon-pink);font-size:1rem;animation:bossGlow 1s ease infinite alternate;margin-bottom:8px}
+@keyframes bossGlow{0%{text-shadow:0 0 10px rgba(255,0,110,.5)}100%{text-shadow:0 0 25px rgba(255,0,110,.8)}}
+.live-answers{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:500px}
+.live-ans{padding:10px;background:rgba(0,240,255,.04);border:1px solid rgba(0,240,255,.15);border-radius:8px;font-size:.85rem;color:#bbb;text-align:left}
+.live-ans.show-correct{border-color:var(--neon-green);background:rgba(57,255,20,.1);color:var(--neon-green)}
+.live-ans.show-wrong{border-color:var(--neon-pink);background:rgba(255,0,110,.1);color:var(--neon-pink)}
+.ans-label{font-family:'Orbitron',monospace;color:var(--neon-blue);margin-right:6px;font-size:.75rem}
+.battle-banner{width:100%;padding:6px;text-align:center;font-family:'Orbitron',monospace;font-size:.8rem;color:var(--neon-pink);background:rgba(255,0,110,.08);border:1px solid rgba(255,0,110,.2);border-radius:8px;margin-bottom:8px;animation:battlePulse 1s ease infinite;display:none}
+.battle-banner.active{display:block}
+@keyframes battlePulse{0%,100%{opacity:.7}50%{opacity:1}}
 
-.player-names-container { margin-top:12px; max-height:200px; overflow-y:auto; }
-.player-name-input { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
-.player-name-input span { color:var(--neon-pink); font-family:'Orbitron',monospace; font-size:0.8rem; min-width:30px; }
+/* Events */
+.evt{padding:8px 10px;margin-bottom:5px;border-radius:8px;font-size:.75rem;animation:evtIn .3s ease}
+@keyframes evtIn{from{transform:translateX(100px);opacity:0}to{transform:translateX(0);opacity:1}}
+.evt-hack{background:rgba(255,0,110,.15);border:1px solid rgba(255,0,110,.3);color:var(--neon-pink)}
+.evt-bonus{background:rgba(57,255,20,.15);border:1px solid rgba(57,255,20,.3);color:var(--neon-green)}
+.evt-warn{background:rgba(255,208,0,.15);border:1px solid rgba(255,208,0,.3);color:var(--neon-yellow)}
+.evt-info{background:rgba(176,38,255,.15);border:1px solid rgba(176,38,255,.3);color:var(--neon-purple)}
 
-.btn { padding:12px 30px; font-family:'Orbitron',monospace; font-size:0.95rem; font-weight:700; border:none; border-radius:10px; cursor:pointer; transition:all 0.3s; text-transform:uppercase; letter-spacing:2px; }
-.btn-primary { background:linear-gradient(135deg,var(--neon-blue),var(--neon-purple)); color:#fff; box-shadow:0 0 20px rgba(0,240,255,0.3); }
-.btn-primary:hover { transform:translateY(-3px); box-shadow:0 5px 30px rgba(0,240,255,0.5); }
-.btn-secondary { background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#fff; }
-.btn-success { background:linear-gradient(135deg,var(--neon-green),#00aa00); color:#000; }
-.btn-danger { background:linear-gradient(135deg,var(--neon-pink),#ff4444); color:#fff; }
+/* Host controls */
+.host-controls{display:flex;gap:8px;flex-wrap:wrap}
 
-.qr-container { text-align:center; }
-.qr-box {
-    width:180px; height:180px; margin:10px auto; background:#fff; display:flex; align-items:center; justify-content:center;
-    border-radius:10px; padding:10px; box-shadow:0 0 30px rgba(0,240,255,0.3);
-}
-.qr-placeholder { font-size:3rem; }
-.connection-info { margin-top:10px; font-size:0.85rem; color:var(--neon-yellow); font-family:'Orbitron',monospace; }
-.status-indicator { margin-top:8px; padding:6px 12px; border-radius:8px; display:inline-block; font-size:0.8rem; }
-.status-waiting { background:rgba(255,208,0,0.15); color:var(--neon-yellow); border:1px solid rgba(255,208,0,0.3); }
-.status-connected { background:rgba(57,255,20,0.15); color:var(--neon-green); border:1px solid rgba(57,255,20,0.3); }
+/* ===== PLAYER GAME SCREEN ===== */
+#playerGameScreen{max-width:500px;margin:0 auto;padding:10px}
+.p-header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--panel-bg);border:1px solid rgba(0,240,255,.2);border-radius:10px;margin-bottom:10px}
+.p-name{font-family:'Orbitron',monospace;color:var(--neon-green);font-size:.95rem}
+.p-code{font-family:'Orbitron',monospace;color:var(--neon-yellow);font-size:.7rem}
+.p-stats{display:flex;gap:6px;flex-wrap:wrap;padding:6px 10px;background:rgba(0,240,255,.04);border:1px solid rgba(0,240,255,.15);border-radius:8px;margin-bottom:10px;font-size:.7rem}
+.p-pill{padding:3px 7px;border-radius:5px}
 
-/* ==================== HOST SCREEN (PROJECTOR) ==================== */
-#hostScreen { padding:10px; }
-.host-header {
-    width:100%; max-width:1600px; display:flex; justify-content:space-between; align-items:center;
-    padding:10px 20px; background:var(--panel-bg); border:1px solid rgba(0,240,255,0.2);
-    border-radius:12px; margin-bottom:15px; flex-wrap:wrap; gap:10px;
-}
-.host-title { font-family:'Orbitron',monospace; color:var(--neon-blue); font-size:clamp(1rem,2.5vw,1.5rem); }
-.host-controls { display:flex; gap:10px; flex-wrap:wrap; }
-.host-status { font-family:'Orbitron',monospace; color:var(--neon-yellow); font-size:0.85rem; }
+.p-question-card{background:var(--panel-bg);border:1px solid rgba(0,240,255,.2);border-radius:15px;padding:18px;margin-bottom:10px;position:relative;min-height:350px}
+.p-waiting{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(10,10,26,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:15px;z-index:10}
+.p-spinner{width:40px;height:40px;border:3px solid rgba(0,240,255,.2);border-top-color:var(--neon-blue);border-radius:50%;animation:spin 1s linear infinite;margin-bottom:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.p-wait-text{font-family:'Orbitron',monospace;font-size:.9rem;color:var(--neon-blue);text-align:center}
 
-.host-main {
-    width:100%; max-width:1600px; display:grid; grid-template-columns: 350px 1fr 350px; gap:15px; flex:1;
-}
-@media (max-width:1200px){ .host-main { grid-template-columns: 1fr; } }
-@media (max-width:1200px){
-    .host-scoreboard-panel, .host-events-panel { order:1; }
-    .host-live-panel { order:0; }
-}
+.p-cat{font-family:'Orbitron',monospace;font-size:.65rem;color:var(--neon-purple);text-transform:uppercase;letter-spacing:2px;text-align:center;margin-bottom:4px}
+.p-boss{font-family:'Orbitron',monospace;color:var(--neon-pink);text-align:center;margin-bottom:5px;animation:bossGlow 1s ease infinite alternate}
+.p-qtext{font-size:1.05rem;text-align:center;margin:12px 0;line-height:1.4;color:#fff;min-height:50px}
+.p-timer{font-family:'Orbitron',monospace;font-size:2rem;text-align:center;color:var(--neon-yellow);margin:8px 0;padding:8px;background:rgba(255,208,0,.05);border-radius:8px}
+.p-timer.warn{color:var(--neon-pink);animation:timerBlink .5s ease infinite}
+.p-answers{display:grid;grid-template-columns:1fr;gap:8px}
+.p-ans{padding:12px 14px;background:rgba(0,240,255,.04);border:2px solid rgba(0,240,255,.2);border-radius:10px;color:#e0e0e0;font-family:'Rajdhani',sans-serif;font-size:1rem;cursor:pointer;transition:all .3s;text-align:left}
+.p-ans:hover:not(.locked){border-color:var(--neon-blue);background:rgba(0,240,255,.1);transform:translateX(4px)}
+.p-ans.correct{border-color:var(--neon-green)!important;background:rgba(57,255,20,.15)!important;box-shadow:0 0 15px rgba(57,255,20,.3)}
+.p-ans.wrong{border-color:var(--neon-pink)!important;background:rgba(255,0,110,.15)!important;box-shadow:0 0 15px rgba(255,0,110,.3)}
+.p-ans.locked{pointer-events:none;opacity:.5}
+.p-result{display:none;padding:10px;border-radius:8px;margin-top:8px;font-size:.9rem;text-align:center}
+.p-result.ok{display:block;background:rgba(57,255,20,.1);border:1px solid rgba(57,255,20,.3);color:var(--neon-green)}
+.p-result.fail{display:block;background:rgba(255,0,110,.1);border:1px solid rgba(255,0,110,.3);color:var(--neon-pink)}
+.p-pts{font-family:'Orbitron',monospace;font-size:1.2rem;text-align:center;margin:8px 0;animation:ptsPop .5s ease}
+@keyframes ptsPop{0%{transform:scale(0)}50%{transform:scale(1.3)}100%{transform:scale(1)}}
+.pts-plus{color:var(--neon-green)}.pts-minus{color:var(--neon-pink)}
 
-.host-scoreboard-panel, .host-events-panel, .host-live-panel {
-    background:var(--panel-bg); border:1px solid rgba(0,240,255,0.2); border-radius:12px; padding:15px;
-    max-height:75vh; overflow-y:auto;
-}
+.p-cards{background:var(--panel-bg);border:1px solid rgba(176,38,255,.2);border-radius:12px;padding:12px}
+.p-cards h4{font-family:'Orbitron',monospace;color:var(--neon-purple);font-size:.75rem;margin-bottom:8px;text-align:center}
+.p-card-item{display:flex;align-items:center;gap:6px;padding:6px;background:rgba(176,38,255,.04);border:1px solid rgba(176,38,255,.15);border-radius:6px;font-size:.75rem;margin-bottom:4px}
+.p-card-item .ce{font-size:1.1rem}.p-card-item .cn{flex:1;color:var(--neon-yellow);font-weight:600;font-size:.7rem}
 
-.host-scoreboard-panel h3, .host-events-panel h3, .host-live-panel h3 {
-    font-family:'Orbitron',monospace; font-size:0.9rem; margin-bottom:10px; text-align:center; padding-bottom:8px; border-bottom:1px solid rgba(0,240,255,0.2);
-}
-.host-scoreboard-panel h3 { color:var(--neon-blue); }
-.host-events-panel h3 { color:var(--neon-purple); }
-.host-live-panel h3 { color:var(--neon-green); }
+.your-turn-bar{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);padding:10px 22px;background:linear-gradient(135deg,var(--neon-green),#00aa00);color:#000;font-family:'Orbitron',monospace;font-weight:700;border-radius:50px;box-shadow:0 0 25px rgba(57,255,20,.5);z-index:700;display:none;animation:pulse 1s ease infinite;font-size:.85rem}
+.your-turn-bar.show{display:block}
+@keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.04)}}
 
-.player-score-item {
-    display:flex; flex-direction:column; padding:8px 10px; margin-bottom:6px;
-    background:rgba(0,240,255,0.03); border:1px solid rgba(0,240,255,0.1); border-radius:8px;
-    font-size:0.85rem; transition:all 0.3s;
-}
-.player-score-item.current-turn { border-color:var(--neon-green); box-shadow:0 0 10px rgba(57,255,20,0.3); background:rgba(57,255,20,0.05); }
-.player-score-item.hacked { border-color:var(--neon-pink); animation:hackFlash 0.5s ease 3; }
-@keyframes hackFlash { 0%,100%{background:rgba(255,0,110,0.05)} 50%{background:rgba(255,0,110,0.2)} }
+/* Card modal */
+.modal-bg{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(5px)}
+.modal-bg.show{display:flex}
+.modal-box{background:var(--card-bg);border:2px solid var(--neon-purple);border-radius:20px;padding:25px;max-width:420px;width:90%;text-align:center;box-shadow:0 0 40px rgba(176,38,255,.3)}
+.card-anim{font-size:55px;margin-bottom:12px;animation:cardBounce .6s ease}
+@keyframes cardBounce{0%{transform:scale(0) rotate(-180deg);opacity:0}50%{transform:scale(1.3) rotate(10deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+.card-title{font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--neon-yellow);margin-bottom:8px}
+.card-desc{color:#ccc;margin-bottom:12px;line-height:1.4;font-size:.9rem}
+.card-fx{font-family:'Orbitron',monospace;font-size:.8rem;color:var(--neon-green);padding:6px 12px;background:rgba(57,255,20,.1);border-radius:8px;margin-bottom:12px}
+.hack-targets{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.hack-tgt-btn{padding:10px;background:rgba(255,0,110,.08);border:1px solid rgba(255,0,110,.25);border-radius:8px;color:#fff;font-family:'Rajdhani',sans-serif;cursor:pointer;transition:all .3s;font-size:.9rem}
+.hack-tgt-btn:hover{background:rgba(255,0,110,.25);border-color:var(--neon-pink)}
 
-.player-score-name { font-weight:700; color:var(--neon-blue); display:flex; align-items:center; gap:5px; }
-.player-score-stats { display:flex; gap:8px; margin-top:4px; font-size:0.75rem; flex-wrap:wrap; }
-.stat-badge { padding:2px 6px; border-radius:4px; font-size:0.7rem; }
-.stat-credits { background:rgba(255,208,0,0.15); color:var(--neon-yellow); }
-.stat-ports { background:rgba(0,240,255,0.15); color:var(--neon-blue); }
-.stat-tourists { background:rgba(255,0,110,0.15); color:var(--neon-pink); }
-.stat-resources { background:rgba(57,255,20,0.15); color:var(--neon-green); }
-.shield-indicator { color:var(--neon-yellow); font-size:0.8rem; }
-.master-hack-btns { margin-top:4px; }
-.master-hack-btns button { padding:4px 8px; font-size:0.6rem; margin:2px; }
+/* GPS Error */
+.gps-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(255,0,0,.12);z-index:999;align-items:center;justify-content:center}
+.gps-overlay.show{display:flex;animation:glitch .5s ease}
+@keyframes glitch{0%{transform:translate(0)}20%{transform:translate(-4px,4px)}40%{transform:translate(4px,-4px)}60%{transform:translate(-3px,-3px)}80%{transform:translate(3px,3px)}100%{transform:translate(0)}}
+.gps-text{font-family:'Orbitron',monospace;font-size:clamp(2rem,6vw,4rem);color:var(--neon-pink);text-shadow:0 0 30px rgba(255,0,110,.8);animation:errorFlash .3s ease infinite}
+@keyframes errorFlash{0%,100%{opacity:1}50%{opacity:.5}}
 
-.event-toast {
-    padding:10px 12px; margin-bottom:6px; border-radius:8px; font-size:0.8rem;
-    animation:toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards; backdrop-filter:blur(10px);
-}
-@keyframes toastIn { from{transform:translateX(100%); opacity:0} to{transform:translateX(0); opacity:1} }
-@keyframes toastOut { from{opacity:1} to{opacity:0; transform:translateY(20px)} }
-.toast-hack { background:rgba(255,0,110,0.2); border:1px solid rgba(255,0,110,0.4); color:var(--neon-pink); }
-.toast-bonus { background:rgba(57,255,20,0.2); border:1px solid rgba(57,255,20,0.4); color:var(--neon-green); }
-.toast-event { background:rgba(176,38,255,0.2); border:1px solid rgba(176,38,255,0.4); color:var(--neon-purple); }
-.toast-warning { background:rgba(255,208,0,0.2); border:1px solid rgba(255,208,0,0.4); color:var(--neon-yellow); }
+/* Results */
+#resultsScreen{justify-content:center;text-align:center}
+.results-box{background:var(--panel-bg);border:2px solid var(--neon-yellow);border-radius:20px;padding:25px;max-width:600px;width:95%;box-shadow:0 0 40px rgba(255,208,0,.2)}
+.winner-crown{font-size:55px;animation:crownBounce 1s ease infinite}
+@keyframes crownBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.winner-name{font-family:'Orbitron',monospace;font-size:1.8rem;color:var(--neon-yellow);margin:8px 0}
+.rank-item{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin-bottom:6px;background:rgba(0,240,255,.03);border:1px solid rgba(0,240,255,.1);border-radius:8px}
+.rank-item:first-child{border-color:var(--neon-yellow);background:rgba(255,208,0,.04)}
+.rank-pos{font-family:'Orbitron',monospace;color:var(--neon-blue);margin-right:8px;font-size:.9rem}
+.rank-name{flex:1;font-weight:700;font-size:.9rem}
+.rank-score{font-family:'Orbitron',monospace;color:var(--neon-yellow);font-size:.9rem}
+.rank-details{font-size:.65rem;color:rgba(255,255,255,.4);padding:0 12px 8px}
 
-.live-question-display {
-    background:rgba(0,240,255,0.05); border:2px solid rgba(0,240,255,0.2); border-radius:12px;
-    padding:20px; text-align:center; min-height:200px; display:flex; flex-direction:column; justify-content:center;
-}
-.boss-indicator {
-    font-family:'Orbitron',monospace; color:var(--neon-pink); font-size:1rem; animation:bossGlow 1s ease infinite alternate; margin-bottom:8px;
-}
-@keyframes bossGlow { 0%{text-shadow:0 0 10px rgba(255,0,110,0.5)} 100%{text-shadow:0 0 30px rgba(255,0,110,0.9)} }
-.question-category { font-family:'Orbitron',monospace; font-size:0.75rem; color:var(--neon-purple); margin-bottom:5px; text-transform:uppercase; letter-spacing:2px; }
-.question-number { font-family:'Orbitron',monospace; font-size:0.8rem; color:rgba(255,255,255,0.4); margin-bottom:15px; }
-.question-text { font-size:clamp(1.1rem,3vw,1.5rem); margin-bottom:20px; line-height:1.5; color:#fff; }
-.answer-preview-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:600px; margin:0 auto; }
-.answer-preview-btn {
-    padding:12px 15px; background:rgba(0,240,255,0.05); border:1px solid rgba(0,240,255,0.2); border-radius:8px;
-    color:#ccc; font-family:'Rajdhani',sans-serif; font-size:0.95rem; text-align:left;
-}
-.answer-preview-btn.correct { border-color:var(--neon-green); background:rgba(57,255,20,0.15); color:var(--neon-green); }
-.answer-preview-btn.wrong { border-color:var(--neon-pink); background:rgba(255,0,110,0.15); color:var(--neon-pink); }
+.sound-btn{position:fixed;top:8px;right:8px;z-index:600;background:var(--panel-bg);border:1px solid rgba(0,240,255,.3);border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;color:var(--neon-blue)}
 
-.timer-display-host {
-    font-family:'Orbitron',monospace; color:var(--neon-yellow); font-size:clamp(2rem,6vw,4rem);
-    margin:15px 0; min-width:120px; text-align:center;
-}
-.timer-display-host.warning { color:var(--neon-pink); animation:timerBlink 0.5s ease infinite; }
-@keyframes timerBlink { 0%,100%{opacity:1} 50%{opacity:0.3} }
-
-.current-player-host {
-    font-family:'Orbitron',monospace; color:var(--neon-green); font-size:clamp(1.2rem,3vw,1.8rem);
-    margin-bottom:10px; padding:8px 20px; background:rgba(57,255,20,0.1); border-radius:10px; border:1px solid rgba(57,255,20,0.3);
-}
-
-.battle-mode {
-    position:fixed; top:0; left:0; width:100%; padding:5px; text-align:center;
-    font-family:'Orbitron',monospace; font-size:0.8rem; color:var(--neon-pink);
-    background:rgba(255,0,110,0.1); border-bottom:1px solid rgba(255,0,110,0.3); z-index:100;
-    animation:battlePulse 1s ease infinite; display:none;
-}
-.battle-mode.active { display:block; }
-@keyframes battlePulse { 0%,100%{opacity:0.7} 50%{opacity:1} }
-
-.skip-overlay {
-    display:none; position:fixed; top:0; left:0; width:100%; height:100%;
-    background:rgba(0,0,0,0.85); z-index:999; align-items:center; justify-content:center; flex-direction:column;
-}
-.skip-overlay.active { display:flex; }
-.skip-text { font-family:'Orbitron',monospace; font-size:2rem; color:var(--neon-pink); margin-bottom:10px; text-align:center; }
-
-.gps-error-overlay {
-    display:none; position:fixed; top:0; left:0; width:100%; height:100%;
-    background:rgba(255,0,0,0.15); z-index:998; align-items:center; justify-content:center;
-}
-.gps-error-overlay.active { display:flex; animation:glitch 0.5s ease; }
-@keyframes glitch { 0%{transform:translate(0)} 20%{transform:translate(-5px,5px)} 40%{transform:translate(5px,-5px)} 60%{transform:translate(-3px,-3px)} 80%{transform:translate(3px,5px)} 100%{transform:translate(0)} }
-.gps-error-text { font-family:'Orbitron',monospace; font-size:4rem; color:var(--neon-pink); text-shadow:0 0 30px rgba(255,0,110,0.8); animation:errorFlash 0.3s ease infinite; }
-@keyframes errorFlash { 0%,100%{opacity:1} 50%{opacity:0.5} }
-
-.modal-overlay {
-    display:none; position:fixed; top:0; left:0; width:100%; height:100%;
-    background:rgba(0,0,0,0.85); z-index:1000; align-items:center; justify-content:center; backdrop-filter:blur(5px);
-}
-.modal-overlay.active { display:flex; animation:fadeIn 0.3s ease; }
-.modal-content {
-    background:var(--card-bg); border:2px solid var(--neon-purple); border-radius:20px;
-    padding:30px; max-width:500px; width:90%; text-align:center; box-shadow:0 0 40px rgba(176,38,255,0.3);
-}
-.card-draw-animation { font-size:60px; margin-bottom:15px; animation:cardBounce 0.6s ease; }
-@keyframes cardBounce { 0%{transform:scale(0) rotate(-180deg); opacity:0} 50%{transform:scale(1.3) rotate(10deg)} 100%{transform:scale(1) rotate(0deg); opacity:1} }
-.card-title { font-family:'Orbitron',monospace; font-size:1.2rem; color:var(--neon-yellow); margin-bottom:10px; }
-.card-description { color:#ccc; margin-bottom:15px; line-height:1.5; }
-.card-effect { font-family:'Orbitron',monospace; font-size:0.85rem; color:var(--neon-green); padding:8px 15px; background:rgba(57,255,20,0.1); border-radius:8px; margin-bottom:15px; }
-.hack-targets { display:flex; flex-direction:column; gap:8px; margin:15px 0; }
-.hack-target-btn {
-    padding:10px; background:rgba(255,0,110,0.1); border:1px solid rgba(255,0,110,0.3);
-    border-radius:8px; color:#fff; font-family:'Rajdhani',sans-serif; cursor:pointer; transition:all 0.3s;
-}
-.hack-target-btn:hover { background:rgba(255,0,110,0.3); border-color:var(--neon-pink); }
-
-.results-container {
-    background:var(--panel-bg); border:2px solid var(--neon-yellow); border-radius:20px;
-    padding:30px; max-width:700px; width:90%; box-shadow:0 0 40px rgba(255,208,0,0.2); text-align:center;
-}
-.winner-crown { font-size:60px; animation:crownBounce 1s ease infinite; }
-@keyframes crownBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
-.winner-name { font-family:'Orbitron',monospace; font-size:2rem; color:var(--neon-yellow); margin:10px 0; }
-.final-rankings { margin:20px 0; text-align:left; }
-.ranking-item {
-    display:flex; justify-content:space-between; align-items:center; padding:10px 15px; margin-bottom:8px;
-    background:rgba(0,240,255,0.03); border:1px solid rgba(0,240,255,0.1); border-radius:8px;
-}
-.ranking-item:first-child { border-color:var(--neon-yellow); background:rgba(255,208,0,0.05); }
-.ranking-position { font-family:'Orbitron',monospace; color:var(--neon-blue); margin-right:10px; }
-.ranking-name { flex:1; font-weight:700; }
-.ranking-score { font-family:'Orbitron',monospace; color:var(--neon-yellow); }
-
-/* ==================== PLAYER SCREEN (PHONE) ==================== */
-#playerScreen { padding:10px; max-width:500px; margin:0 auto; }
-.player-header {
-    display:flex; justify-content:space-between; align-items:center; padding:10px 15px;
-    background:var(--panel-bg); border:1px solid rgba(0,240,255,0.2); border-radius:12px; margin-bottom:15px;
-}
-.player-name-display { font-family:'Orbitron',monospace; color:var(--neon-green); font-size:1.1rem; }
-.player-code { font-family:'Orbitron',monospace; color:var(--neon-yellow); font-size:0.8rem; }
-
-.player-status-bar {
-    display:flex; gap:8px; flex-wrap:wrap; padding:8px 12px; background:rgba(0,240,255,0.05);
-    border-radius:10px; border:1px solid rgba(0,240,255,0.2); margin-bottom:15px; font-size:0.75rem;
-}
-.status-pill { padding:4px 8px; border-radius:6px; }
-.status-credits { background:rgba(255,208,0,0.15); color:var(--neon-yellow); }
-.status-ports { background:rgba(0,240,255,0.15); color:var(--neon-blue); }
-.status-tourists { background:rgba(255,0,110,0.15); color:var(--neon-pink); }
-.status-resources { background:rgba(57,255,20,0.15); color:var(--neon-green); }
-.status-shield { background:rgba(255,208,0,0.2); color:var(--neon-yellow); border:1px solid rgba(255,208,0,0.4); }
-.status-immunity { background:rgba(176,38,255,0.2); color:var(--neon-purple); border:1px solid rgba(176,38,255,0.4); }
-.status-streak { background:rgba(255,102,0,0.15); color:var(--neon-orange); }
-
-.player-question-card {
-    background:var(--panel-bg); border:1px solid rgba(0,240,255,0.2); border-radius:15px;
-    padding:20px; margin-bottom:15px;
-}
-.player-category { font-family:'Orbitron',monospace; font-size:0.7rem; color:var(--neon-purple); text-transform:uppercase; letter-spacing:2px; text-align:center; margin-bottom:5px; }
-.player-question-text { font-size:1.1rem; text-align:center; margin:15px 0; line-height:1.4; color:#fff; min-height:60px; display:flex; align-items:center; justify-content:center; }
-
-.timer-display-player {
-    font-family:'Orbitron',monospace; color:var(--neon-yellow); font-size:2rem;
-    text-align:center; margin:10px 0; padding:10px; background:rgba(255,208,0,0.05); border-radius:10px;
-}
-.timer-display-player.warning { color:var(--neon-pink); animation:timerBlink 0.5s ease infinite; }
-
-.answers-grid-player { display:grid; grid-template-columns:1fr; gap:10px; }
-.answer-btn-player {
-    padding:14px 16px; background:rgba(0,240,255,0.05); border:2px solid rgba(0,240,255,0.2);
-    border-radius:10px; color:#e0e0e0; font-family:'Rajdhani',sans-serif; font-size:1rem;
-    cursor:pointer; transition:all 0.3s; text-align:left; position:relative; overflow:hidden;
-}
-.answer-btn-player::before {
-    content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
-    background:linear-gradient(90deg, transparent, rgba(0,240,255,0.1), transparent); transition:left 0.5s;
-}
-.answer-btn-player:hover:not(.disabled) { border-color:var(--neon-blue); background:rgba(0,240,255,0.1); transform:translateX(5px); }
-.answer-btn-player:hover::before { left:100%; }
-.answer-btn-player.correct { border-color:var(--neon-green) !important; background:rgba(57,255,20,0.2) !important; box-shadow:0 0 20px rgba(57,255,20,0.4); }
-.answer-btn-player.wrong { border-color:var(--neon-pink) !important; background:rgba(255,0,110,0.2) !important; box-shadow:0 0 20px rgba(255,0,110,0.4); }
-.answer-btn-player.disabled { pointer-events:none; opacity:0.6; }
-.answer-label { font-family:'Orbitron',monospace; color:var(--neon-blue); margin-right:8px; font-size:0.8rem; }
-
-.result-display-player {
-    display:none; padding:12px; border-radius:10px; margin-top:10px; font-size:0.95rem; text-align:center;
-}
-.result-display-player.correct-result { display:block; background:rgba(57,255,20,0.1); border:1px solid rgba(57,255,20,0.3); color:var(--neon-green); }
-.result-display-player.wrong-result { display:block; background:rgba(255,0,110,0.1); border:1px solid rgba(255,0,110,0.3); color:var(--neon-pink); }
-
-.player-cards-panel {
-    background:var(--panel-bg); border:1px solid rgba(176,38,255,0.2); border-radius:15px; padding:15px;
-}
-.player-cards-panel h4 { font-family:'Orbitron',monospace; color:var(--neon-purple); font-size:0.85rem; margin-bottom:10px; text-align:center; }
-.card-inventory-player { display:flex; flex-direction:column; gap:6px; }
-.inventory-card-player {
-    display:flex; align-items:center; gap:8px; padding:8px; background:rgba(176,38,255,0.05);
-    border:1px solid rgba(176,38,255,0.2); border-radius:8px; font-size:0.8rem;
-}
-.inventory-card-player .card-emoji { font-size:1.2rem; }
-.inventory-card-player .card-name { flex:1; color:var(--neon-yellow); font-weight:600; font-size:0.75rem; }
-
-.waiting-overlay {
-    position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85);
-    display:flex; align-items:center; justify-content:center; flex-direction:column; border-radius:15px;
-}
-.waiting-overlay.active { display:flex; }
-.waiting-text { font-family:'Orbitron',monospace; font-size:1.2rem; color:var(--neon-blue); margin-bottom:10px; text-align:center; }
-.waiting-spinner {
-    width:50px; height:50px; border:3px solid rgba(0,240,255,0.2); border-top-color:var(--neon-blue);
-    border-radius:50%; animation:spin 1s linear infinite;
-}
-@keyframes spin { to{transform:rotate(360deg)} }
-
-.sound-toggle {
-    position:fixed; top:10px; right:10px; z-index:600;
-    background:var(--panel-bg); border:1px solid rgba(0,240,255,0.3); border-radius:50%;
-    width:40px; height:40px; display:flex; align-items:center; justify-content:center; cursor:pointer;
-    font-size:1.2rem; color:var(--neon-blue); transition:all 0.3s;
-}
-.sound-toggle:hover { border-color:var(--neon-blue); box-shadow:0 0 15px rgba(0,240,255,0.3); }
-
-.points-change-player {
-    font-family:'Orbitron',monospace; font-size:1.3rem; margin:10px 0; text-align:center; animation:pointsPop 0.5s ease;
-}
-@keyframes pointsPop { 0%{transform:scale(0)} 50%{transform:scale(1.3)} 100%{transform:scale(1)} }
-.points-positive { color:var(--neon-green); }
-.points-negative { color:var(--neon-pink); }
-
-.your-turn-indicator {
-    position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
-    padding:12px 25px; background:linear-gradient(135deg,var(--neon-green),#00aa00);
-    color:#000; font-family:'Orbitron',monospace; font-weight:700; border-radius:50px;
-    box-shadow:0 0 30px rgba(57,255,20,0.5); z-index:700; display:none; animation:pulse 1s ease infinite;
-}
-.your-turn-indicator.active { display:block; }
-@keyframes pulse { 0%,100%{transform:translateX(-50%) scale(1)} 50%{transform:translateX(-50%) scale(1.05)} }
-
-/* Scrollbar */
-::-webkit-scrollbar { width:6px; }
-::-webkit-scrollbar-track { background:rgba(0,0,0,0.3); }
-::-webkit-scrollbar-thumb { background:rgba(0,240,255,0.3); border-radius:3px; }
-
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:rgba(0,0,0,.3)}::-webkit-scrollbar-thumb{background:rgba(0,240,255,.3);border-radius:3px}
 </style>
 </head>
 <body>
 
-<!-- Sound Toggle -->
-<div class="sound-toggle" id="soundToggle" title="Звук вкл/изкл">🔊</div>
+<div class="sound-btn" id="soundBtn" onclick="snd.toggle()">🔊</div>
+<div class="gps-overlay" id="gpsOverlay"><div class="gps-text">📡 GPS ERROR!</div></div>
+<div class="modal-bg" id="cardModal"><div class="modal-box" id="cardModalBox"></div></div>
 
-<!-- Your Turn Indicator (Player) -->
-<div class="your-turn-indicator" id="yourTurnIndicator">🎯 ТВОЯТ ХОД!</div>
-
-<!-- Battle Mode Banner (Host) -->
-<div class="battle-mode" id="battleBanner">⚔️ БИТКА ЗА БУРГАС — ТОЧКИТЕ ×2! ⚔️</div>
-
-<!-- Skip Turn Overlay (Host) -->
-<div class="skip-overlay" id="skipOverlay">
-    <div class="skip-text">🌪️ БУРЯ В ЧЕРНО МОРЕ!</div>
-    <p style="color:var(--neon-yellow); margin-bottom:20px; font-size:1.2rem;" id="skipPlayerName"></p>
-    <button class="btn btn-primary" onclick="closeSkipOverlay()">Продължи</button>
-</div>
-
-<!-- GPS Error Overlay (Host) -->
-<div class="gps-error-overlay" id="gpsError">
-    <div class="gps-error-text">📡 GPS ERROR!</div>
-</div>
-
-<!-- Card Modal (Host) -->
-<div class="modal-overlay" id="cardModal">
-    <div class="modal-content" id="cardModalContent">
-        <!-- filled dynamically -->
-    </div>
-</div>
-
-<!-- ==================== START SCREEN (LOBBY) ==================== -->
-<div class="screen active" id="startScreen">
-    <div class="logo-container">
-        <div class="logo-map">🗺️</div>
-    </div>
-    <h1 class="game-title">Хакерите на<br>Югоизточния район</h1>
-    <p class="game-subtitle">// GEOGRAPHY BATTLE — MULTIPLAYER //</p>
-
-    <div class="lobby-container">
-        <!-- HOST PANEL (на компютъра/проектора) -->
-        <div class="panel">
-            <h3>🖥️ ХОСТ (Проектор / Компютър)</h3>
-
-            <div class="input-group">
-                <label>Брой играчи:</label>
-                <div class="player-count-btns" id="countBtns">
-                    <button class="count-btn" onclick="setPlayerCount(2)">2</button>
-                    <button class="count-btn" onclick="setPlayerCount(3)">3</button>
-                    <button class="count-btn active" onclick="setPlayerCount(4)">4</button>
-                    <button class="count-btn" onclick="setPlayerCount(5)">5</button>
-                    <button class="count-btn" onclick="setPlayerCount(6)">6</button>
-                    <button class="count-btn" onclick="setPlayerCount(7)">7</button>
-                    <button class="count-btn" onclick="setPlayerCount(8)">8</button>
-                </div>
-            </div>
-
-            <div class="player-names-container" id="playerNamesContainer">
-                <!-- Generated dynamically -->
-            </div>
-
-            <div class="input-group" style="margin-top:15px;">
-                <label>Име на играта (по избор):</label>
-                <input type="text" id="gameRoomName" placeholder="Напр. 10в География — Югоизток" maxlength="30">
-            </div>
-
-            <button class="btn btn-primary" onclick="hostStartGame()" style="width:100%; margin-top:10px;">
-                🚀 СТАРТИРАЙ ИГРАТА (ХОСТ)
-            </button>
-
-            <div style="margin-top:15px; padding:10px; background:rgba(0,240,255,0.05); border-radius:8px; border:1px solid rgba(0,240,255,0.2);">
-                <div style="font-family:'Orbitron',monospace; color:var(--neon-yellow); font-size:0.85rem; margin-bottom:5px;">
-                    📡 СТАТУС НА СЕСИЯТА:
-                </div>
-                <div id="hostStatus" class="status-indicator status-waiting">⏳ Изчакване...</div>
-                <div style="font-size:0.75rem; color:rgba(255,255,255,0.6); margin-top:5px;">
-                    Свържете играчите чрез QR кода или кода по-долу
-                </div>
-            </div>
+<!-- ===== 1. ROLE SELECT ===== -->
+<div class="screen active" id="roleScreen">
+    <div class="logo-map">🗺️</div>
+    <h1 class="role-title">Хакерите на<br>Югоизточния район</h1>
+    <p class="role-subtitle">// GEOGRAPHY BATTLE //</p>
+    <div class="role-cards">
+        <div class="role-card host-card" onclick="goHostSetup()">
+            <div class="role-icon">🖥️</div>
+            <div class="role-name">ХОСТ (Проектор)</div>
+            <div class="role-desc">Отвори на компютъра,<br>свързан с проектора.<br>Вижда класация + хакове.</div>
         </div>
-
-        <!-- PLAYER JOIN PANEL (учениците) -->
-        <div class="panel">
-            <h3>📱 ИГРАЧИ (Телефони)</h3>
-
-            <div class="qr-container">
-                <div style="font-family:'Orbitron',monospace; color:var(--neon-green); font-size:0.85rem; margin-bottom:5px;">
-                    📱 СКАНИРАЙ QR КОДА:
-                </div>
-                <div class="qr-box" id="qrBox">
-                    <div class="qr-placeholder">📲</div>
-                </div>
-                <div class="connection-info" id="connectionInfo">
-                    Код за ръчно въвеждане:<br><strong style="font-size:1.2rem; color:var(--neon-blue);" id="joinCode">----</strong>
-                </div>
-            </div>
-
-            <div style="margin-top:20px; padding:15px; background:rgba(57,255,20,0.05); border-radius:10px; border:1px solid rgba(57,255,20,0.3);">
-                <div style="font-family:'Orbitron',monospace; color:var(--neon-green); font-size:0.85rem; margin-bottom:8px;">
-                    👤 ВХОД НА ИГРАЧ:
-                </div>
-                <div class="input-group">
-                    <label>Твоето име:</label>
-                    <input type="text" id="playerNameInput" placeholder="Въведи име на хакер..." maxlength="15">
-                </div>
-                <div class="input-group">
-                    <label>Код на играта:</label>
-                    <input type="text" id="joinCodeInput" placeholder="Напр. GEO-7A3F" maxlength="8" style="font-family:'Orbitron',monospace; text-transform:uppercase; letter-spacing:2px;">
-                </div>
-                <button class="btn btn-success" onclick="joinGame()" style="width:100%;">
-                    🔗 ВЛЕЗ В ИГРАТА
-                </button>
-                <div id="playerJoinStatus" style="margin-top:8px; font-size:0.75rem; text-align:center; color:rgba(255,255,255,0.6);">
-                    Изчакай хоста да стартира играта...
-                </div>
-            </div>
-
-            <div style="margin-top:15px; padding:10px; background:rgba(255,255,255,0.03); border-radius:8px; border:1px solid rgba(255,255,255,0.1);">
-                <div style="font-family:'Orbitron',monospace; color:var(--neon-yellow); font-size:0.75rem; margin-bottom:5px;">
-                    ℹ️ ИНСТРУКЦИИ:
-                </div>
-                <ul style="font-size:0.75rem; color:rgba(255,255,255,0.7); padding-left:18px; line-height:1.6;">
-                    <li>Сканирай QR кода или въведи кода ръчно</li>
-                    <li>Въведи име на хакер</li>
-                    <li>Чакай хоста да стартира играта</li>
-                    <li>Отговаряй на въпросите на <strong>СВОЯ телефон</strong></li>
-                </ul>
-            </div>
+        <div class="role-card" onclick="goPlayerJoin()">
+            <div class="role-icon">📱</div>
+            <div class="role-name">ИГРАЧ (Телефон)</div>
+            <div class="role-desc">Отвори на телефона си.<br>Вижда въпроси + отговори.<br>Натисни за да играеш!</div>
         </div>
     </div>
 </div>
 
-<!-- ==================== HOST SCREEN (PROJECTOR) ==================== -->
-<div class="screen" id="hostScreen">
-    <div class="battle-mode" id="battleBannerHost">⚔️ БИТКА ЗА БУРГАС — ТОЧКИТЕ ×2! ⚔️</div>
+<!-- ===== 2. HOST SETUP ===== -->
+<div class="screen" id="hostSetupScreen">
+    <h2 style="font-family:'Orbitron',monospace;color:var(--neon-blue);margin-bottom:15px;font-size:1.3rem;">🖥️ НАСТРОЙКА НА ХОСТА</h2>
+    <div class="setup-panel">
+        <h3>⚡ ИГРАЧИ</h3>
+        <div class="input-group">
+            <label>Брой играчи:</label>
+            <div class="count-btns" id="countBtns"></div>
+        </div>
+        <div class="player-names" id="playerNames"></div>
+    </div>
 
+    <div class="game-code-display" id="codeDisplay">
+        <div class="code-label">📡 КОД ЗА ИГРАЧИТЕ:</div>
+        <div class="code-value" id="gameCodeVal">----</div>
+        <div class="code-url" id="gameCodeUrl"></div>
+        <div class="qr-img" id="qrImg"><span style="font-size:2rem">📲</span></div>
+        <p style="font-size:.7rem;color:rgba(255,255,255,.5);margin-top:8px;">Учениците трябва да отворят същия URL и да изберат „ИГРАЧ"</p>
+    </div>
+
+    <button class="btn btn-primary" onclick="hostStart()" style="margin-top:15px;width:95%;max-width:500px;">🚀 СТАРТИРАЙ ИГРАТА</button>
+</div>
+
+<!-- ===== 3. PLAYER JOIN ===== -->
+<div class="screen" id="playerJoinScreen">
+    <h2 style="font-family:'Orbitron',monospace;color:var(--neon-green);margin-bottom:15px;font-size:1.3rem;">📱 ВХОД НА ИГРАЧ</h2>
+    <div class="join-panel">
+        <h3>🔗 ПРИСЪЕДИНИ СЕ</h3>
+        <div class="input-group">
+            <label>Твоето хакерско име:</label>
+            <input type="text" id="pJoinName" placeholder="Напр. CyberHawk" maxlength="15" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <label>Код на играта (от проектора):</label>
+            <input type="text" id="pJoinCode" placeholder="Напр. GEO-A3F7" maxlength="10" autocomplete="off" style="font-family:'Orbitron',monospace;text-transform:uppercase;letter-spacing:3px;text-align:center;font-size:1.2rem;">
+        </div>
+        <button class="btn btn-success" onclick="playerJoin()" style="width:100%;margin-top:8px;">🔗 ВЛЕЗ В ИГРАТА</button>
+        <div class="join-status join-waiting" id="joinStatus">⏳ Въведи код и име, после натисни „ВЛЕЗ"</div>
+    </div>
+</div>
+
+<!-- ===== 4. HOST GAME SCREEN ===== -->
+<div class="screen" id="hostGameScreen">
     <div class="host-header">
-        <div class="host-title" id="hostGameTitle">🎮 Хакерите на Югоизточния район</div>
+        <div class="host-title">🎮 Хакерите на Югоизточния район</div>
+        <div class="host-round" id="hostRound">РУНД 0/0</div>
         <div class="host-controls">
-            <div class="host-status" id="hostStatusBar">⏳ ИЗЧАКВАНЕ НА ИГРАЧИ...</div>
-            <button class="btn btn-primary btn-small" onclick="hostNextQuestion()" id="hostNextBtn" style="display:none;">▶ СЛЕДВАЩ ВЪПРОС</button>
-            <button class="btn btn-success btn-small" onclick="hostForceNextTurn()" id="hostForceBtn" style="display:none;">⏭️ ПРИНУДИ СЛЕДВАЩ</button>
-            <button class="btn btn-danger btn-small" onclick="hostEndGame()" id="hostEndBtn" style="display:none;">⏹️ КРАЙ</button>
+            <button class="btn btn-primary btn-small" id="hostNextBtn" onclick="hostNext()">▶ СЛЕДВАЩ</button>
+            <button class="btn btn-danger btn-small" onclick="hostEnd()">⏹ КРАЙ</button>
         </div>
     </div>
-
-    <div class="host-main">
-        <!-- Scoreboard -->
-        <div class="host-scoreboard-panel">
-            <h3>📊 КЛАСАЦИЯ (LIVE)</h3>
-            <div id="hostScoreboardList"></div>
+    <div class="battle-banner" id="battleBanner">⚔️ БИТКА ЗА БУРГАС — ТОЧКИТЕ ×2! ⚔️</div>
+    <div class="host-body">
+        <div class="host-panel" style="border-color:rgba(0,240,255,.25)">
+            <h3 style="color:var(--neon-blue)">📊 КЛАСАЦИЯ</h3>
+            <div id="hostScoreboard"></div>
         </div>
-
-        <!-- Live Question Display -->
-        <div class="host-live-panel">
-            <h3>🎯 АКТУАЛЕН ВЪПРОС</h3>
-            <div class="live-question-display" id="liveQuestionDisplay">
-                <div style="color:rgba(255,255,255,0.4); font-size:1rem;">
-                    Изчакай играчите да се присъединят и хоста да стартира играта...
-                </div>
-            </div>
-            <div class="timer-display-host" id="timerDisplayHost">--</div>
-            <div class="current-player-host" id="currentPlayerHost">---</div>
-            <div style="text-align:center; margin-top:10px;">
-                <div style="font-family:'Orbitron',monospace; font-size:0.75rem; color:rgba(255,255,255,0.5);">
-                    Рунд <span id="hostRoundInfo">0 / 0</span>
-                </div>
-            </div>
+        <div class="host-panel live-center" style="border-color:rgba(57,255,20,.25)">
+            <div class="live-player" id="livePlayer">---</div>
+            <div class="live-boss" id="liveBoss" style="display:none">👹 БОС ВЪПРОС — ×2!</div>
+            <div class="live-category" id="liveCat">---</div>
+            <div class="live-question" id="liveQ">Изчакване...</div>
+            <div class="live-timer" id="liveTimer">--</div>
+            <div class="live-answers" id="liveAnswers"></div>
         </div>
-
-        <!-- Event Log -->
-        <div class="host-events-panel">
-            <h3>📰 СЪБИТИЯ (ХАКОВЕ & КАРТИ)</h3>
-            <div id="hostEventLog"></div>
+        <div class="host-panel" style="border-color:rgba(176,38,255,.25)">
+            <h3 style="color:var(--neon-purple)">📰 СЪБИТИЯ</h3>
+            <div id="hostEvents"></div>
         </div>
     </div>
 </div>
 
-<!-- ==================== PLAYER SCREEN (PHONE) ==================== -->
-<div class="screen" id="playerScreen">
-    <div class="player-header">
-        <div class="player-name-display" id="playerNameDisplay">Хакер</div>
-        <div class="player-code" id="playerCodeDisplay">КОД: ---</div>
+<!-- ===== 5. PLAYER GAME SCREEN ===== -->
+<div class="screen" id="playerGameScreen">
+    <div class="p-header">
+        <div class="p-name" id="pDispName">Хакер</div>
+        <div class="p-code" id="pDispCode">---</div>
     </div>
-
-    <div class="player-status-bar" id="playerStatusBar">
-        <span class="status-pill status-credits">💰 <strong id="pCredits">500</strong></span>
-        <span class="status-pill status-ports">⚓ <strong id="pPorts">0</strong></span>
-        <span class="status-pill status-tourists">🏖️ <strong id="pTourists">0</strong></span>
-        <span class="status-pill status-resources">⛽ <strong id="pResources">0</strong></span>
-        <span class="status-pill status-shield" id="pShieldPill" style="display:none;">🧂 ЩИТ: <strong id="pShield">0</strong></span>
-        <span class="status-pill status-immunity" id="pImmunityPill" style="display:none;">🦅 ИМУНИТЕТ: <strong id="pImmunity">0</strong></span>
-        <span class="status-pill status-streak" id="pStreakPill" style="display:none;">🔥 <strong id="pStreak">0</strong></span>
-    </div>
-
-    <div class="player-question-card" id="playerQuestionCard">
-        <div class="waiting-overlay active" id="playerWaitingOverlay">
-            <div class="waiting-spinner"></div>
-            <div class="waiting-text" id="playerWaitingText">Изчакване на хоста да стартира играта...</div>
+    <div class="p-stats" id="pStats"></div>
+    <div class="p-question-card" id="pQCard">
+        <div class="p-waiting" id="pWaiting">
+            <div class="p-spinner"></div>
+            <div class="p-wait-text" id="pWaitText">Изчакване на хоста...</div>
         </div>
-
-        <div class="player-category" id="playerCategory">ГЕОГРАФИЯ</div>
-        <div class="player-question-text" id="playerQuestionText">...</div>
-
-        <div class="timer-display-player" id="timerDisplayPlayer">--</div>
-
-        <div class="answers-grid-player" id="answersGridPlayer"></div>
-        <div class="result-display-player" id="resultDisplayPlayer"></div>
-        <div class="points-change-player" id="pointsChangePlayer"></div>
+        <div id="pQContent" style="display:none">
+            <div class="p-boss" id="pBoss" style="display:none">👹 БОС ВЪПРОС!</div>
+            <div class="p-cat" id="pCat">---</div>
+            <div class="p-qtext" id="pQText">...</div>
+            <div class="p-timer" id="pTimer">--</div>
+            <div class="p-answers" id="pAnswers"></div>
+            <div class="p-result" id="pResult"></div>
+            <div class="p-pts" id="pPts"></div>
+        </div>
     </div>
-
-    <div class="player-cards-panel">
+    <div class="p-cards">
         <h4>🃏 ТВОИ КАРТИ</h4>
-        <div class="card-inventory-player" id="cardInventoryPlayer">
-            <p style="color:rgba(255,255,255,0.3); font-size:0.75rem; text-align:center;">Все още нямаш карти</p>
-        </div>
+        <div id="pCardList"><p style="color:rgba(255,255,255,.3);font-size:.7rem;text-align:center">Все още нямаш карти</p></div>
     </div>
-
-    <div style="margin-top:15px; padding:10px; background:rgba(255,255,255,0.03); border-radius:8px; border:1px solid rgba(255,255,255,0.1);">
-        <div style="font-family:'Orbitron',monospace; color:var(--neon-yellow); font-size:0.75rem; text-align:center;">
-            🎮 Хакерите на Югоизточния район
-        </div>
-        <div style="font-size:0.7rem; color:rgba(255,255,255,0.5); text-align:center; margin-top:3px;">
-            Отговаряй само на <strong>СВОЯ телефон</strong> • Не споделяй отговорите!
-        </div>
-    </div>
+    <div class="your-turn-bar" id="yourTurnBar">🎯 ТВОЯТ ХОД!</div>
 </div>
 
-<!-- ==================== RESULTS SCREEN (HOST) ==================== -->
+<!-- ===== 6. RESULTS ===== -->
 <div class="screen" id="resultsScreen">
-    <div class="results-container">
+    <div class="results-box">
         <div class="winner-crown">👑</div>
-        <h2 style="font-family:'Orbitron',monospace; color:var(--neon-blue); margin-bottom:5px;">
-            ЗАВОЕВАТЕЛЯТ НА ЮГОИЗТОКА
-        </h2>
+        <h2 style="font-family:'Orbitron',monospace;color:var(--neon-blue);margin-bottom:5px;font-size:1.1rem">ЗАВОЕВАТЕЛЯТ НА ЮГОИЗТОКА</h2>
         <div class="winner-name" id="winnerName">???</div>
-        <div class="final-rankings" id="finalRankings"></div>
+        <div id="finalRankings" style="margin:15px 0;text-align:left"></div>
         <button class="btn btn-primary" onclick="location.reload()">🔄 НОВА ИГРА</button>
     </div>
 </div>
 
-<!-- ==================== JAVASCRIPT ==================== -->
 <script>
 // ============================================================
-//  QUESTIONS DATABASE (same as before)
+//  QUESTIONS
 // ============================================================
-const ALL_QUESTIONS = [
-    { q:"Кой е административният център на Югоизточния район?", options:["Бургас","Сливен","Ямбол","Стара Загора"], correct:0, category:"Градове" },
-    { q:"Кой е вторият най-голям град в Югоизточния район?", options:["Сливен","Стара Загора","Ямбол","Казанлък"], correct:1, category:"Градове" },
-    { q:"В кой залив на Черно море се намира град Бургас?", options:["Бургаски залив","Варненски залив","Созополски залив","Несебърски залив"], correct:0, category:"География" },
-    { q:"Коя планина се намира в южната част на Югоизточния район?", options:["Странджа","Родопи","Рила","Пирин"], correct:0, category:"Релеф" },
-    { q:"Кой нефтохимически комплекс се намира край Бургас?", options:["Лукойл Нефтохим","ОМВ","Шел","ТоталЕнерджис"], correct:0, category:"Промишленост" },
-    { q:"Кое езеро край Бургас е известно с добива на сол и лечебна кал?", options:["Атанасовско езеро","Бургаско езеро","Мандренско езеро","Поморийско езеро"], correct:0, category:"Природа" },
-    { q:"Кой морски курорт е най-големият в Югоизточния район?", options:["Слънчев бряг","Созопол","Приморско","Китен"], correct:0, category:"Туризъм" },
-    { q:"Кое пристанище е най-голямото в Югоизточния район?", options:["Пристанище Бургас","Пристанище Несебър","Пристанище Созопол","Пристанище Поморие"], correct:0, category:"Транспорт" },
-    { q:"Коя река е най-дълга в Югоизточния район?", options:["Тунджа","Марица","Струма","Арда"], correct:0, category:"Хидрография" },
-    { q:"Кое от следните е характерен отрасъл за Сливен?", options:["Текстилна промишленост","Металургия","Корабостроене","Виноделие"], correct:0, category:"Промишленост" },
-    { q:"Кой античен град се намира на полуострова в Несебър?", options:["Месемврия","Аполония","Филипопол","Сердика"], correct:0, category:"История" },
-    { q:"Какъв тип климат преобладава по Черноморското крайбрежие?", options:["Преходноконтинентален с черноморско влияние","Средиземноморски","Океански","Субтропичен"], correct:0, category:"Климат" },
-    { q:"Кой природен парк се намира в Странджа?", options:["ПП Странджа","ПП Витоша","ПП Рила","НП Централен Балкан"], correct:0, category:"Природа" },
-    { q:"Какво се добива от Атанасовското езеро?", options:["Морска сол","Нефт","Злато","Мед"], correct:0, category:"Ресурси" },
-    { q:"Кой е най-старият град по Черноморието?", options:["Созопол (Аполония)","Несебър","Бургас","Поморие"], correct:0, category:"История" },
-    { q:"Коя магистрала свързва София с Бургас?", options:["Тракия","Марица","Хемус","Струма"], correct:0, category:"Транспорт" },
-    { q:"Кои области влизат в състава на Югоизточния район?", options:["Бургас, Сливен, Ямбол, Стара Загора","Бургас, Варна, Добрич, Шумен","Пловдив, Хасково, Кърджали, Смолян","Бургас, Варна, Благоевград, Пловдив"], correct:0, category:"Административно деление" },
-    { q:"Какъв е характерът на крайбрежието на юг от Бургас?", options:["Скалисто с малки заливи","Равно и пясъчно","Мангрови гори","Фиорди"], correct:0, category:"Релеф" },
-    { q:"Коя долина е известна с розопроизводството в района?", options:["Казанлъшка (Розова долина)","Тракийска низина","Тунджанска низина","Горнотракийска"], correct:0, category:"Селско стопанство" },
-    { q:"Кое Бургаско езеро е най-голямо?", options:["Бургаско (Вая)","Атанасовско","Мандренско","Поморийско"], correct:0, category:"Хидрография" },
-    { q:"Какъв вид туризъм е най-развит в Югоизточния район?", options:["Морски (летен) туризъм","Ски туризъм","Пещерен туризъм","Религиозен туризъм"], correct:0, category:"Туризъм" },
-    { q:"Кой полуостров се вдава в Черно море при Несебър?", options:["Несебърски полуостров","Атон","Галиполски","Крим"], correct:0, category:"География" },
-    { q:"Кой минерален ресурс се преработва в Нефтохим Бургас?", options:["Суров нефт","Каменни въглища","Железна руда","Уран"], correct:0, category:"Ресурси" },
-    { q:"Коя река минава през град Ямбол?", options:["Тунджа","Марица","Струма","Искър"], correct:0, category:"Хидрография" },
-    { q:"Кое от следните е характерно за Казанлък?", options:["Розово масло и военна промишленост","Нефтохимия","Морски курорти","Корабостроене"], correct:0, category:"Промишленост" },
-    { q:"С какво е известен град Поморие?", options:["Лечебна кал и винарство","Тежка металургия","Ски курорти","Златодобив"], correct:0, category:"Туризъм" },
-    { q:"Какъв е основният транспортен възел на Югоизточния район?", options:["Бургас (жп, пристанище, летище)","Сливен","Ямбол","Стара Загора"], correct:0, category:"Транспорт" },
-    { q:"Кои Бургаски езера са лагунен тип?", options:["Атанасовско и Поморийско","Бургаско и Мандренско","Всички","Никое"], correct:0, category:"Хидрография" },
-    { q:"Каква е ролята на Бургас за енергетиката на страната?", options:["Нефтопреработка и петролен внос","Ядрена енергетика","Въглищни ТЕЦ","Производство на биогаз"], correct:0, category:"Промишленост" },
-    { q:"Кой нос е най-източната точка на България?", options:["Нос Емине","Нос Калиакра","Нос Шабла","Нос Маслен нос"], correct:0, category:"География" },
-    // BOSS QUESTIONS
-    { q:"Кои са основните отрасли на промишлеността в Бургас?", options:["Нефтохимия, хранително-вкусова, рибопреработка","Машиностроене и електроника","Текстил и кожарство","Дървообработка и целулоза"], correct:0, category:"БОС: Промишленост", boss:true },
-    { q:"Какво е значението на Югоизточния район за морския транспорт на България?", options:["Бургас е най-голямото товарно пристанище в страната","Няма значение за морския транспорт","Главният порт е в Сливен","Използва се само за риболов"], correct:0, category:"БОС: Транспорт", boss:true },
-    { q:"Защо Странджа е важна за биоразнообразието на България?", options:["Реликтни гори, ендемични видове, уникален микроклимат","Най-високият връх на Балканите","Единствената пустиня в България","Там има действащ вулкан"], correct:0, category:"БОС: Природа", boss:true },
-    { q:"Какви проблеми за околната среда създава Нефтохим Бургас?", options:["Замърсяване на въздуха и водите, риск от аварии","Никакви — чисто производство","Само шумово замърсяване","Единствено естетически проблеми"], correct:0, category:"БОС: Екология", boss:true },
-    { q:"Кои фактори определят развитието на туризма в Югоизточния район?", options:["Черноморско крайбрежие, климат, история, балнеоресурси","Само ски курортите","Тежката индустрия","Близостта до Северния полюс"], correct:0, category:"БОС: Туризъм", boss:true }
+const ALL_Q=[
+{q:"Кой е административният център на Югоизточния район?",o:["Бургас","Сливен","Ямбол","Стара Загора"],c:0,cat:"Градове"},
+{q:"Кой е вторият най-голям град в Югоизточния район?",o:["Сливен","Стара Загора","Ямбол","Казанлък"],c:1,cat:"Градове"},
+{q:"В кой залив се намира Бургас?",o:["Бургаски залив","Варненски залив","Созополски залив","Несебърски залив"],c:0,cat:"География"},
+{q:"Коя планина е в южната част на района?",o:["Странджа","Родопи","Рила","Пирин"],c:0,cat:"Релеф"},
+{q:"Кой нефтохимически комплекс е край Бургас?",o:["Лукойл Нефтохим","ОМВ","Шел","ТоталЕнерджис"],c:0,cat:"Промишленост"},
+{q:"Кое езеро е известно с добива на сол и лечебна кал?",o:["Атанасовско езеро","Бургаско езеро","Мандренско езеро","Поморийско езеро"],c:0,cat:"Природа"},
+{q:"Кой морски курорт е най-големият?",o:["Слънчев бряг","Созопол","Приморско","Китен"],c:0,cat:"Туризъм"},
+{q:"Кое пристанище е най-голямото?",o:["Пристанище Бургас","Пристанище Несебър","Пристанище Созопол","Пристанище Поморие"],c:0,cat:"Транспорт"},
+{q:"Коя река е най-дълга в района?",o:["Тунджа","Марица","Струма","Арда"],c:0,cat:"Хидрография"},
+{q:"Какъв отрасъл е характерен за Сливен?",o:["Текстилна промишленост","Металургия","Корабостроене","Виноделие"],c:0,cat:"Промишленост"},
+{q:"Кой античен град е на полуострова в Несебър?",o:["Месемврия","Аполония","Филипопол","Сердика"],c:0,cat:"История"},
+{q:"Какъв тип климат преобладава по Черноморието?",o:["Преходноконтинентален с черноморско влияние","Средиземноморски","Океански","Субтропичен"],c:0,cat:"Климат"},
+{q:"Кой природен парк е в Странджа?",o:["ПП Странджа","ПП Витоша","ПП Рила","НП Централен Балкан"],c:0,cat:"Природа"},
+{q:"Какво се добива от Атанасовското езеро?",o:["Морска сол","Нефт","Злато","Мед"],c:0,cat:"Ресурси"},
+{q:"Кой е най-старият град по Черноморието?",o:["Созопол (Аполония)","Несебър","Бургас","Поморие"],c:0,cat:"История"},
+{q:"Коя магистрала свързва София с Бургас?",o:["Тракия","Марица","Хемус","Струма"],c:0,cat:"Транспорт"},
+{q:"Кои области влизат в Югоизточния район?",o:["Бургас, Сливен, Ямбол, Стара Загора","Бургас, Варна, Добрич, Шумен","Пловдив, Хасково, Кърджали, Смолян","Бургас, Варна, Благоевград, Пловдив"],c:0,cat:"Администрация"},
+{q:"Какъв е характерът на крайбрежието южно от Бургас?",o:["Скалисто с малки заливи","Равно и пясъчно","Мангрови гори","Фиорди"],c:0,cat:"Релеф"},
+{q:"Коя долина е известна с розопроизводството?",o:["Казанлъшка (Розова долина)","Тракийска низина","Тунджанска низина","Горнотракийска"],c:0,cat:"Селско стопанство"},
+{q:"Кое Бургаско езеро е най-голямо?",o:["Бургаско (Вая)","Атанасовско","Мандренско","Поморийско"],c:0,cat:"Хидрография"},
+{q:"Какъв вид туризъм е най-развит?",o:["Морски (летен) туризъм","Ски туризъм","Пещерен туризъм","Религиозен туризъм"],c:0,cat:"Туризъм"},
+{q:"Кой полуостров се вдава в Черно море при Несебър?",o:["Несебърски полуостров","Атон","Галиполски","Крим"],c:0,cat:"География"},
+{q:"Кой минерален ресурс се преработва в Нефтохим?",o:["Суров нефт","Каменни въглища","Железна руда","Уран"],c:0,cat:"Ресурси"},
+{q:"Коя река минава през Ямбол?",o:["Тунджа","Марица","Струма","Искър"],c:0,cat:"Хидрография"},
+{q:"Какво е характерно за Казанлък?",o:["Розово масло и военна промишленост","Нефтохимия","Морски курорти","Корабостроене"],c:0,cat:"Промишленост"},
+{q:"С какво е известен Поморие?",o:["Лечебна кал и винарство","Тежка металургия","Ски курорти","Златодобив"],c:0,cat:"Туризъм"},
+{q:"Какъв е основният транспортен възел?",o:["Бургас (жп, пристанище, летище)","Сливен","Ямбол","Стара Загора"],c:0,cat:"Транспорт"},
+{q:"Кои Бургаски езера са лагунен тип?",o:["Атанасовско и Поморийско","Бургаско и Мандренско","Всички","Никое"],c:0,cat:"Хидрография"},
+{q:"Каква е ролята на Бургас за енергетиката?",o:["Нефтопреработка и петролен внос","Ядрена енергетика","Въглищни ТЕЦ","Биогаз"],c:0,cat:"Промишленост"},
+{q:"Кой нос е най-източната точка на България?",o:["Нос Емине","Нос Калиакра","Нос Шабла","Маслен нос"],c:0,cat:"География"},
+// BOSS
+{q:"Кои са основните отрасли в Бургас?",o:["Нефтохимия, хранително-вкусова, рибопреработка","Машиностроене и електроника","Текстил и кожарство","Дървообработка и целулоза"],c:0,cat:"БОС",boss:true},
+{q:"Какво е значението на района за морския транспорт?",o:["Бургас е най-голямото товарно пристанище","Няма значение","Главният порт е в Сливен","Само за риболов"],c:0,cat:"БОС",boss:true},
+{q:"Защо Странджа е важна за биоразнообразието?",o:["Реликтни гори, ендемични видове, уникален микроклимат","Най-високият връх на Балканите","Единствената пустиня","Има действащ вулкан"],c:0,cat:"БОС",boss:true},
+{q:"Какви проблеми за околната среда създава Нефтохим?",o:["Замърсяване на въздуха и водите, риск от аварии","Никакви","Само шумово","Само естетически"],c:0,cat:"БОС",boss:true},
+{q:"Кои фактори определят развитието на туризма?",o:["Черноморско крайбрежие, климат, история, балнеоресурси","Само ски курортите","Тежката индустрия","Близост до Северния полюс"],c:0,cat:"БОС",boss:true}
 ];
 
 // ============================================================
-//  CARDS DATABASE
+//  CARDS
 // ============================================================
-const CARD_TYPES = [
-    { id:'tourist_season', name:'ТУРИСТИЧЕСКИ СЕЗОН', emoji:'💰', description:'Туристите нахлуват! Печалбата расте!', effect:'+500 ГеоКредита', action:(player)=>{ player.credits+=500; return {msg:'+500 💰 ГеоКредита!', type:'bonus'}; }, rarity:'common' },
-    { id:'port_burgas', name:'ПРИСТАНИЩЕ БУРГАС', emoji:'⚓', description:'Контролираш пристанището! +300 на всеки 3 верни!', effect:'+300 ГеоКредита + Пристанищен бонус', action:(player)=>{ player.credits+=300; player.ports+=1; return {msg:'+300 💰 + ⚓ Пристанище!', type:'bonus'}; }, rarity:'common' },
-    { id:'neftochim', name:'НЕФТОХИМ', emoji:'🛢️', description:'Рафинерията работи на пълни обороти!', effect:'Удвоява следващата печалба', action:(player)=>{ player.doubleNext=true; player.resources+=1; return {msg:'🛢️ Следващата печалба е ×2!', type:'bonus'}; }, rarity:'uncommon' },
-    { id:'sunny_beach', name:'СЛЪНЧЕВ БРЯГ', emoji:'🏖️', description:'Вземаш данък от всички играчи!', effect:'+200 от всеки играч', action:(player, game)=>{ let stolen=0; game.players.forEach(p=>{ if(p.id!==player.id){ const take=Math.min(200,p.credits); p.credits-=take; stolen+=take; } }); player.credits+=stolen; player.tourists+=1; return {msg:`🏖️ Събра ${stolen} 💰 данък от туристи!`, type:'bonus'}; }, rarity:'rare' },
-    { id:'hacker', name:'ХАКЕР', emoji:'🕵️', description:'Избери играч и открадни 25% от кредитите му!', effect:'Кражба на 25% от жертвата', action:null, requiresTarget:true, hackType:'steal25', rarity:'rare' },
-    { id:'storm', name:'БУРЯ В ЧЕРНО МОРЕ', emoji:'🌪️', description:'Избери играч — той губи следващия си ход!', effect:'Жертвата пропуска ход', action:null, requiresTarget:true, hackType:'skipTurn', rarity:'uncommon' },
-    { id:'contraband', name:'КОНТРАБАНДА', emoji:'🚢', description:'Рисков ход! +400, но ако сбъркаш следващия — губиш 800!', effect:'+400, но риск -800', action:(player)=>{ player.credits+=400; player.contrabandActive=true; return {msg:'🚢 +400 💰 Контрабанда! Внимавай следващия ход!', type:'warning'}; }, rarity:'uncommon' },
-    { id:'salt_lake', name:'АТАНАСОВСКО ЕЗЕРО', emoji:'🧂', description:'Солената вода те защитава от следващия хак!', effect:'Щит срещу 1 хак', action:(player)=>{ player.shield+=1; return {msg:'🧂 Получи щит! Защитен си от 1 хак!', type:'bonus'}; }, rarity:'common' },
-    { id:'highway_repair', name:'РЕМОНТ НА МАГИСТРАЛА ТРАКИЯ', emoji:'🚧', description:'Всички играчи губят 100 кредита от задръстването!', effect:'-100 за ВСИЧКИ', action:(player, game)=>{ game.players.forEach(p=>{ p.credits=Math.max(0,p.credits-100); }); return {msg:'🚧 Всички загубиха 100 💰 от задръстването!', type:'warning'}; }, rarity:'common' },
-    { id:'strandja_spirit', name:'СТРАНДЖАНСКИ ДУХ', emoji:'🦅', description:'Духът на Странджа те пази 2 рунда!', effect:'Имунитет за 2 рунда', action:(player)=>{ player.immunity=2; return {msg:'🦅 Имунитет от хакване за 2 рунда!', type:'bonus'}; }, rarity:'rare' }
+const CARDS=[
+{id:'ts',n:'ТУРИСТИЧЕСКИ СЕЗОН',e:'💰',d:'+500 ГеоКредита!',fx:(p)=>{p.credits+=500;return'+500 💰'},r:4},
+{id:'pb',n:'ПРИСТАНИЩЕ БУРГАС',e:'⚓',d:'+300 + Пристанищен бонус',fx:(p)=>{p.credits+=300;p.ports++;return'+300 💰 + ⚓'},r:4},
+{id:'nf',n:'НЕФТОХИМ',e:'🛢️',d:'Удвоява следващата печалба!',fx:(p)=>{p.doubleNext=true;p.resources++;return'🛢️ Следващата ×2!'},r:2},
+{id:'sb',n:'СЛЪНЧЕВ БРЯГ',e:'🏖️',d:'+200 от всеки играч!',fx:(p,ps)=>{let s=0;ps.forEach(x=>{if(x.id!==p.id){let t=Math.min(200,x.credits);x.credits-=t;s+=t}});p.credits+=s;p.tourists++;return`🏖️ +${s} 💰 данък!`},r:1},
+{id:'hk',n:'ХАКЕР',e:'🕵️',d:'Открадни 25% от жертвата!',fx:null,tgt:true,ht:'steal25',r:1},
+{id:'st',n:'БУРЯ В ЧЕРНО МОРЕ',e:'🌪️',d:'Жертвата пропуска ход!',fx:null,tgt:true,ht:'skip',r:2},
+{id:'cn',n:'КОНТРАБАНДА',e:'🚢',d:'+400, но риск -800!',fx:(p)=>{p.credits+=400;p.contrabandActive=true;return'🚢 +400 💰 Риск!'},r:2},
+{id:'sl',n:'АТАНАСОВСКО ЕЗЕРО',e:'🧂',d:'Щит срещу 1 хак!',fx:(p)=>{p.shield++;return'🧂 Щит!'},r:4},
+{id:'hr',n:'РЕМОНТ НА ТРАКИЯ',e:'🚧',d:'-100 за ВСИЧКИ!',fx:(p,ps)=>{ps.forEach(x=>x.credits=Math.max(0,x.credits-100));return'🚧 Всички -100!'},r:3},
+{id:'sd',n:'СТРАНДЖАНСКИ ДУХ',e:'🦅',d:'Имунитет 2 рунда!',fx:(p)=>{p.immunity=2;return'🦅 Имунитет 2 рунда!'},r:1}
 ];
 
 // ============================================================
-//  SOUND SYSTEM
+//  SOUND
 // ============================================================
-class SoundSystem {
-    constructor(){ this.enabled=true; this.ctx=null; try{ this.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ this.enabled=false; } }
-    resume(){ if(this.ctx && this.ctx.state==='suspended') this.ctx.resume(); }
-    play(type){
-        if(!this.enabled || !this.ctx) return; this.resume();
-        switch(type){
-            case 'correct': this._playTone([523,659,784],0.12,'sine',0.3); break;
-            case 'wrong': this._playTone([330,262],0.2,'sawtooth',0.15); break;
-            case 'hack': this._playAlarm(); break;
-            case 'card': this._playTone([440,554,659,880],0.1,'sine',0.25); break;
-            case 'boss': this._playTone([220,277,220,165],0.15,'square',0.2); break;
-            case 'coin': this._playTone([1047,1319],0.08,'sine',0.3); break;
-            case 'storm': this._playNoise(0.5); break;
-            case 'victory': this._playTone([523,659,784,1047],0.15,'sine',0.3); break;
-            case 'tick': this._playTone([800],0.03,'sine',0.1); break;
-        }
-    }
-    _playTone(freqs,duration,type,volume){
-        const now=this.ctx.currentTime;
-        freqs.forEach((freq,i)=>{
-            const osc=this.ctx.createOscillator(); const gain=this.ctx.createGain();
-            osc.type=type; osc.frequency.value=freq; gain.gain.value=volume;
-            gain.gain.exponentialRampToValueAtTime(0.001, now+(i+1)*duration);
-            osc.connect(gain); gain.connect(this.ctx.destination);
-            osc.start(now+i*duration); osc.stop(now+(i+1)*duration+0.05);
-        });
-    }
-    _playAlarm(){
-        const now=this.ctx.currentTime;
-        for(let i=0;i<4;i++){
-            const osc=this.ctx.createOscillator(); const gain=this.ctx.createGain();
-            osc.type='square'; osc.frequency.value=i%2===0?800:600; gain.gain.value=0.15;
-            gain.gain.exponentialRampToValueAtTime(0.001, now+(i+1)*0.1);
-            osc.connect(gain); gain.connect(this.ctx.destination);
-            osc.start(now+i*0.1); osc.stop(now+(i+1)*0.1);
-        }
-    }
-    _playNoise(duration){
-        const bufferSize=this.ctx.sampleRate*duration;
-        const buffer=this.ctx.createBuffer(1,bufferSize,this.ctx.sampleRate);
-        const data=buffer.getChannelData(0);
-        for(let i=0;i<bufferSize;i++) data[i]=(Math.random()*2-1)*0.15;
-        const source=this.ctx.createBufferSource(); const gain=this.ctx.createGain();
-        source.buffer=buffer; gain.gain.value=0.2;
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime+duration);
-        source.connect(gain); gain.connect(this.ctx.destination); source.start();
-    }
-    toggle(){ this.enabled=!this.enabled; document.getElementById('soundToggle').textContent=this.enabled?'🔊':'🔇'; }
+class Snd{
+constructor(){this.on=true;try{this.c=new(window.AudioContext||window.webkitAudioContext)}catch(e){this.on=false}}
+resume(){if(this.c&&this.c.state==='suspended')this.c.resume()}
+play(t){if(!this.on||!this.c)return;this.resume();let n=this.c.currentTime;
+switch(t){case'ok':this._t([523,659,784],.12,'sine',.3);break;case'no':this._t([330,262],.2,'sawtooth',.15);break;
+case'hack':this._a();break;case'card':this._t([440,554,659,880],.1,'sine',.25);break;
+case'boss':this._t([220,277,220,165],.15,'square',.2);break;case'storm':this._n(.5);break;
+case'win':this._t([523,659,784,1047],.15,'sine',.3);break;case'tick':this._t([800],.03,'sine',.1);break}}
+_t(fs,d,tp,v){let n=this.c.currentTime;fs.forEach((f,i)=>{let o=this.c.createOscillator(),g=this.c.createGain();o.type=tp;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,n+(i+1)*d);o.connect(g);g.connect(this.c.destination);o.start(n+i*d);o.stop(n+(i+1)*d+.05)})}
+_a(){let n=this.c.currentTime;for(let i=0;i<4;i++){let o=this.c.createOscillator(),g=this.c.createGain();o.type='square';o.frequency.value=i%2?600:800;g.gain.value=.15;g.gain.exponentialRampToValueAtTime(.001,n+(i+1)*.1);o.connect(g);g.connect(this.c.destination);o.start(n+i*.1);o.stop(n+(i+1)*.1)}}
+_n(d){let b=this.c.createBuffer(1,this.c.sampleRate*d,this.c.sampleRate),dt=b.getChannelData(0);for(let i=0;i<dt.length;i++)dt[i]=(Math.random()*2-1)*.15;let s=this.c.createBufferSource(),g=this.c.createGain();s.buffer=b;g.gain.value=.2;g.gain.exponentialRampToValueAtTime(.001,this.c.currentTime+d);s.connect(g);g.connect(this.c.destination);s.start()}
+toggle(){this.on=!this.on;document.getElementById('soundBtn').textContent=this.on?'🔊':'🔇'}
 }
-const sound = new SoundSystem();
-document.getElementById('soundToggle').addEventListener('click',()=>sound.toggle());
+const snd=new Snd;
 
 // ============================================================
-//  GAME STATE (SINGLE SOURCE OF TRUTH)
+//  SYNC via localStorage + polling
 // ============================================================
-let game = {
-    players: [],
-    currentPlayerIndex: 0,
-    currentQuestionIndex: 0,
-    questions: [],
-    totalQuestions: 20,
-    timerInterval: null,
-    timeLeft: 30,
-    phase: 'lobby', // lobby, playing, battle, ended
-    battleModeStart: 15,
-    host: true, // this device is host
-    myPlayerId: null,
-    myPlayerName: '',
-    gameCode: generateGameCode(),
-    connectedPlayers: 0
+const SYNC_KEY='geo_hack_game';
+const SYNC_EVENTS='geo_hack_events';
+
+function saveState(){try{localStorage.setItem(SYNC_KEY,JSON.stringify(G))}catch(e){}}
+function loadState(){try{let s=localStorage.getItem(SYNC_KEY);return s?JSON.parse(s):null}catch(e){return null}}
+function pushEvent(evt){
+    try{
+        let evts=JSON.parse(localStorage.getItem(SYNC_EVENTS)||'[]');
+        evt._ts=Date.now();evt._id=Math.random().toString(36).substr(2,9);
+        evts.push(evt);
+        if(evts.length>50)evts=evts.slice(-50);
+        localStorage.setItem(SYNC_EVENTS,JSON.stringify(evts));
+    }catch(e){}
+}
+function getEvents(since){
+    try{
+        let evts=JSON.parse(localStorage.getItem(SYNC_EVENTS)||'[]');
+        return evts.filter(e=>e._ts>since);
+    }catch(e){return[]}
+}
+
+// ============================================================
+//  GAME STATE
+// ============================================================
+let G={
+    code:'',players:[],qi:0,pi:0,totalQ:20,battleStart:15,
+    phase:'lobby',timeLeft:30,questions:[]
 };
+let role=null; // 'host' or 'player'
+let myId=null;
+let myName='';
+let lastEventTs=Date.now();
+let timerInt=null;
+let pollInt=null;
+
+function genCode(){let c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r='';for(let i=0;i<4;i++)r+=c[Math.floor(Math.random()*c.length)];return r}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function totalScore(p){return p.credits+(p.ports*300)+(p.tourists*200)+(p.resources*150)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
 
 // ============================================================
-//  LOBBY / SETUP
+//  ROLE SELECT
 // ============================================================
-let selectedPlayerCount = 4;
+function goHostSetup(){
+    role='host';
+    G.code=genCode();
+    document.getElementById('gameCodeVal').textContent=G.code;
+    let url=location.href.split('?')[0]+'?code='+G.code;
+    document.getElementById('gameCodeUrl').textContent=url;
+    document.getElementById('qrImg').innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(url)}" style="width:100%;height:100%">`;
 
-function setPlayerCount(n){
-    selectedPlayerCount=n;
-    document.querySelectorAll('.count-btn').forEach(b=>b.classList.remove('active'));
-    event.target.classList.add('active');
-    renderPlayerInputs();
+    // Count buttons
+    let cb=document.getElementById('countBtns');
+    cb.innerHTML='';
+    for(let n=2;n<=8;n++){
+        let b=document.createElement('button');
+        b.className='count-btn'+(n===4?' active':'');
+        b.textContent=n;
+        b.onclick=()=>{document.querySelectorAll('.count-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderPNames(n)};
+        cb.appendChild(b);
+    }
+    renderPNames(4);
+    show('hostSetupScreen');
 }
-function renderPlayerInputs(){
-    const container=document.getElementById('playerNamesContainer');
-    container.innerHTML='';
-    const colors=['#00f0ff','#39ff14','#ff006e','#ffd000','#b026ff','#ff6600','#00ff88','#ff4488'];
-    for(let i=0;i<selectedPlayerCount;i++){
-        const div=document.createElement('div');
-        div.className='player-name-input';
-        div.innerHTML=`
-            <span style="color:${colors[i%colors.length]}">H${i+1}</span>
-            <input type="text" id="pname${i}" placeholder="Хакер ${i+1}" maxlength="15"
-                   style="flex:1; padding:8px 12px; background:rgba(0,240,255,0.05); border:1px solid rgba(0,240,255,0.2); border-radius:6px; color:#fff; font-family:'Rajdhani',sans-serif; font-size:0.95rem; outline:none;">
-        `;
-        container.appendChild(div);
+
+let pCount=4;
+function renderPNames(n){
+    pCount=n;
+    let c=document.getElementById('playerNames');c.innerHTML='';
+    const cols=['#00f0ff','#39ff14','#ff006e','#ffd000','#b026ff','#ff6600','#00ff88','#ff4488'];
+    for(let i=0;i<n;i++){
+        let d=document.createElement('div');d.className='pname-row';
+        d.innerHTML=`<span style="color:${cols[i%cols.length]}">H${i+1}</span><input type="text" id="hn${i}" placeholder="Хакер ${i+1}" maxlength="15">`;
+        c.appendChild(d);
     }
 }
-renderPlayerInputs();
 
-function generateGameCode(){
-    const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let code='GEO-';
-    for(let i=0;i<4;i++) code+=chars[Math.floor(Math.random()*chars.length)];
-    return code;
+function goPlayerJoin(){
+    role='player';
+    // Check URL for code
+    let p=new URLSearchParams(location.search);
+    let c=p.get('code');
+    if(c)document.getElementById('pJoinCode').value=c;
+    show('playerJoinScreen');
 }
+
+// Auto-detect from URL
+window.addEventListener('DOMContentLoaded',()=>{
+    let p=new URLSearchParams(location.search);
+    if(p.get('code')){goPlayerJoin()}
+});
 
 // ============================================================
 //  HOST: START GAME
 // ============================================================
-function hostStartGame(){
-    sound.resume();
-
-    // Create players from host inputs
-    game.players = [];
+function hostStart(){
+    snd.resume();
     const icons=['🔴','🟢','🔵','🟡','🟣','🟠','⚪','🟤'];
-    for(let i=0;i<selectedPlayerCount;i++){
-        const nameInput=document.getElementById(`pname${i}`);
-        const name=nameInput && nameInput.value.trim() ? nameInput.value.trim() : `Хакер ${i+1}`;
-        game.players.push({
-            id:i, name:name, icon:icons[i%icons.length],
-            credits:500, ports:0, tourists:0, resources:0, streak:0,
-            shield:0, immunity:0, doubleNext:false, contrabandActive:false,
-            skipNextTurn:false, cards:[], masterHackAvailable:false,
-            totalCorrect:0, totalWrong:0
-        });
+    G.players=[];
+    for(let i=0;i<pCount;i++){
+        let inp=document.getElementById('hn'+i);
+        let nm=inp&&inp.value.trim()?inp.value.trim():'Хакер '+(i+1);
+        G.players.push({id:i,name:nm,icon:icons[i%icons.length],credits:500,ports:0,tourists:0,resources:0,streak:0,shield:0,immunity:0,doubleNext:false,contrabandActive:false,skipNext:false,cards:[],masterHack:false,correct:0,wrong:0});
     }
 
-    // Prepare questions
-    let regularQ = ALL_QUESTIONS.filter(q=>!q.boss);
-    let bossQ = ALL_QUESTIONS.filter(q=>q.boss);
-    shuffleArray(regularQ); shuffleArray(bossQ);
-    const numRegular = Math.min(15, regularQ.length);
-    const numBoss = Math.min(5, bossQ.length);
-    game.totalQuestions = numRegular + numBoss;
-    game.battleModeStart = numRegular;
+    let reg=shuffle(ALL_Q.filter(q=>!q.boss)).slice(0,15);
+    let boss=shuffle(ALL_Q.filter(q=>q.boss)).slice(0,5);
+    G.questions=reg.concat(boss);
+    G.totalQ=G.questions.length;
+    G.battleStart=reg.length;
+    G.qi=0;G.pi=0;G.phase='playing';G.timeLeft=30;
 
-    game.questions = regularQ.slice(0,numRegular).concat(bossQ.slice(0,numBoss));
-    game.currentQuestionIndex = 0;
-    game.currentPlayerIndex = 0;
-    game.phase = 'playing';
+    saveState();
+    pushEvent({type:'GAME_START',code:G.code,players:G.players.map(p=>({id:p.id,name:p.name,icon:p.icon})),totalQ:G.totalQ});
 
-    // Generate QR and join code
-    document.getElementById('joinCode').textContent = game.gameCode;
-    document.getElementById('qrBox').innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(window.location.href.split('?')[0] + '?join=' + game.gameCode)}" alt="QR">`;
-
-    // Update host UI
-    document.getElementById('hostStatus').textContent = `✅ Играта е активна • Код: ${game.gameCode}`;
-    document.getElementById('hostStatus').className = 'status-indicator status-connected';
-    document.getElementById('hostGameTitle').textContent = `🎮 ${document.getElementById('gameRoomName').value || 'Хакерите на Югоизточния район'}`;
-    document.getElementById('hostNextBtn').style.display = 'inline-block';
-    document.getElementById('hostForceBtn').style.display = 'inline-block';
-    document.getElementById('hostEndBtn').style.display = 'inline-block';
-    document.getElementById('hostStatusBar').textContent = `🔗 ${game.players.length} играчи • Рунд 1 / ${game.totalQuestions}`;
-
-    // Switch to host screen
-    showScreen('hostScreen');
-
-    // Broadcast to all players: START GAME
-    broadcastToPlayers('GAME_START', {
-        gameCode: game.gameCode,
-        players: game.players.map(p=>({id:p.id, name:p.name, icon:p.icon})),
-        totalQuestions: game.totalQuestions
-    });
-
-    // Show first question
-    broadcastShowQuestion();
+    show('hostGameScreen');
+    hostShowQuestion();
 }
 
 // ============================================================
-//  BROADCAST SYSTEM (SIMULATION — in real app use WebSocket)
+//  HOST: SHOW QUESTION
 // ============================================================
-// In a real deployment, replace this with WebSocket server.
-// Here we simulate by storing players in memory and dispatching events via window events / localStorage pattern.
-let connectedPlayersList = [];
+function hostShowQuestion(){
+    let p=G.players[G.pi];
 
-// Player joins
-function joinGame(){
-    const name = document.getElementById('playerNameInput').value.trim();
-    const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
-
-    if(!name){ alert('Моля, въведи име на хакер!'); return; }
-    if(!code){ alert('Моля, въведи код на играта!'); return; }
-
-    if(code !== game.gameCode){
-        document.getElementById('playerJoinStatus').textContent = '❌ Грешен код! Проверете и опитайте отново.';
-        document.getElementById('playerJoinStatus').style.color = 'var(--neon-pink)';
+    // Check skip
+    if(p.skipNext){
+        p.skipNext=false;
+        addHostEvt(`🌪️ ${p.icon} ${p.name} пропуска ход!`,'warn');
+        snd.play('storm');
+        saveState();
+        pushEvent({type:'SKIP',pid:p.id,name:p.name});
+        setTimeout(()=>hostAdvance(),2000);
         return;
     }
 
-    // Register this player
-    game.myPlayerId = connectedPlayersList.length;
-    game.myPlayerName = name;
-    const icons=['🔴','🟢','🔵','🟡','🟣','🟠','⚪','🟤'];
-    const myIcon = icons[connectedPlayersList.length % icons.length];
+    let q=G.questions[G.qi];
+    let battle=G.qi>=G.battleStart;
+    let boss=!!q.boss;
 
-    const myPlayerData = {
-        id: game.myPlayerId,
-        name: name,
-        icon: myIcon,
-        credits: 500, ports:0, tourists:0, resources:0, streak:0,
-        shield:0, immunity:0, doubleNext:false, contrabandActive:false,
-        skipNextTurn:false, cards:[], masterHackAvailable:false,
-        totalCorrect:0, totalWrong:0
-    };
+    document.getElementById('battleBanner').classList.toggle('active',battle);
+    document.getElementById('hostRound').textContent=`РУНД ${G.qi+1}/${G.totalQ}`;
+    document.getElementById('livePlayer').textContent=`▶ ${p.icon} ${p.name}`;
+    document.getElementById('liveBoss').style.display=boss?'block':'none';
+    document.getElementById('liveCat').textContent=q.cat;
+    document.getElementById('liveQ').textContent=q.q;
 
-    connectedPlayersList.push(myPlayerData);
+    if(boss)snd.play('boss');
 
-    document.getElementById('playerNameDisplay').textContent = name;
-    document.getElementById('playerCodeDisplay').textContent = `КОД: ${game.gameCode}`;
-    document.getElementById('playerJoinStatus').textContent = `✅ Свързан! Чакай хоста...`;
-    document.getElementById('playerJoinStatus').style.color = 'var(--neon-green)';
-
-    // Switch to player screen
-    showScreen('playerScreen');
-    renderPlayerStatus(myPlayerData);
-    renderPlayerCards(myPlayerData);
-
-    // Listen for game events
-    window.addEventListener('gameEvent', (e)=>{
-        const ev = e.detail;
-        handlePlayerEvent(ev);
+    // Answers on host (no highlight yet)
+    let la=document.getElementById('liveAnswers');la.innerHTML='';
+    const lb=['A','B','C','D'];
+    q.o.forEach((o,i)=>{
+        let d=document.createElement('div');d.className='live-ans';d.id='la'+i;
+        d.innerHTML=`<span class="ans-label">${lb[i]}</span>${o}`;
+        la.appendChild(d);
     });
 
-    // Notify host that player joined
-    if(game.host){
-        // Host already knows players
-        document.getElementById('hostStatusBar').textContent = `🔗 ${connectedPlayersList.length} играчи • Готови за старт`;
-        game.connectedPlayers = connectedPlayersList.length;
-    } else {
-        // Tell host we joined
-        // In real WS: socket.emit('player:join', {code, name, id: game.myPlayerId})
-        addToastToHost(`${myIcon} ${name} се присъедини!`, 'event');
-        game.connectedPlayers = connectedPlayersList.length;
-    }
+    G.timeLeft=30;
+    saveState();
+    pushEvent({type:'QUESTION',qi:G.qi,pid:p.id,pname:p.name,picon:p.icon,q:{q:q.q,o:q.o,cat:q.cat,boss:boss},battle:battle,time:30});
+
+    hostStartTimer();
+    renderHostSB();
 }
 
-// Check URL for join code
-window.addEventListener('DOMContentLoaded', ()=>{
-    const params = new URLSearchParams(window.location.search);
-    const joinCodeParam = params.get('join');
-    if(joinCodeParam){
-        document.getElementById('joinCodeInput').value = joinCodeParam;
-        // Auto-focus name
-        document.getElementById('playerNameInput').focus();
-    }
-    // Sound toggle init
-    document.getElementById('soundToggle').textContent = sound.enabled ? '🔊' : '🔇';
-});
-
-// ============================================================
-//  HOST: BROADCAST FUNCTIONS
-// ============================================================
-function broadcastToPlayers(eventType, payload){
-    // Dispatch custom event that player windows will listen to
-    window.dispatchEvent(new CustomEvent('gameEvent', { detail: { type: eventType, payload } }));
-}
-
-function broadcastShowQuestion(){
-    const qi = game.currentQuestionIndex;
-    const q = game.questions[qi];
-    const player = game.players[game.currentPlayerIndex];
-    const isBattle = qi >= game.battleModeStart;
-    const isBoss = q && q.boss;
-
-    // Update host live display
-    const live = document.getElementById('liveQuestionDisplay');
-    document.getElementById('battleBannerHost').classList.toggle('active', isBattle);
-    
-    if(isBoss){
-        live.innerHTML = `
-            <div class="boss-indicator">👹 БОС ВЪПРОС — ×2 ЗАЛОГ!</div>
-            <div class="question-category">${q.category}</div>
-            <div class="question-number">Въпрос ${qi+1} / ${game.totalQuestions}</div>
-            <div class="question-text">${q.q}</div>
-            <div class="answer-preview-grid">
-                <div class="answer-preview-btn correct"><span style="font-family:'Orbitron',monospace; color:var(--neon-blue); margin-right:6px;">A</span> ${q.options[0]}</div>
-                <div class="answer-preview-btn"><span style="font-family:'Orbitron',monospace; color:var(--neon-blue); margin-right:6px;">B</span> ${q.options[1]}</div>
-                <div class="answer-preview-btn"><span style="font-family:'Orbitron',monospace; color:var(--neon-blue); margin-right:6px;">C</span> ${q.options[2]}</div>
-                <div class="answer-preview-btn"><span style="font-family:'Orbitron',monospace; color:var(--neon-blue); margin-right:6px;">D</span> ${q.options[3]}</div>
-            </div>
-        `;
-    } else {
-        live.innerHTML = `
-            <div class="question-category">${q.category}</div>
-            <div class="question-number">Въпрос ${qi+1} / ${game.totalQuestions}</div>
-            <div class="question-text">${q.q}</div>
-            <div class="answer-preview-grid">
-                <div class="answer-preview-btn"><span style="font-family:'Orbitron',monospace; color:var(--neon-blue); margin-right:6px;">A</span> ${q.options[0]}</div>
-                <div class="answer-preview-btn"><span style="font-family:'Orbitron',monospace; color:var(--neon-blue); margin-right:6px;">B</span> ${q.options[1]}</div>
-                <div class="answer-preview-btn"><span style="font-family:'Orbitron',monospace; color:var(--neon-blue); margin-right:6px;">C</span> ${q.options[2]}</div>
-                <div class="answer-preview-btn"><span style="font-family:'Orbitron',monospace; color:var(--neon-blue); margin-right:6px;">D</span> ${q.options[3]}</div>
-            </div>
-        `;
-    }
-
-    // Update host info
-    document.getElementById('currentPlayerHost').textContent = `▶ ${player.icon} ${player.name}`;
-    document.getElementById('hostRoundInfo').textContent = `${qi+1} / ${game.totalQuestions}`;
-    document.getElementById('hostStatusBar').textContent = `🔄 ${player.icon} ${player.name} • Рунд ${qi+1}/${game.totalQuestions}`;
-
-    // Start timer on host
-    startHostTimer();
-
-    // Broadcast to ALL players
-    broadcastToPlayers('NEW_QUESTION', {
-        questionIndex: qi,
-        question: {
-            q: q.q,
-            options: q.options,
-            category: q.category,
-            boss: !!q.boss
-        },
-        currentPlayerId: player.id,
-        currentPlayerName: player.name,
-        currentPlayerIcon: player.icon,
-        isBattle: isBattle,
-        timeLeft: game.timeLeft
-    });
-
-    // Highlight current player in scoreboard
-    renderHostScoreboard();
-}
-
-// ============================================================
-//  HOST TIMER
-// ============================================================
-function startHostTimer(){
-    clearInterval(game.timerInterval);
-    game.timeLeft = 30;
-    const timerEl = document.getElementById('timerDisplayHost');
-    timerEl.textContent = game.timeLeft;
-    timerEl.classList.remove('warning');
-
-    game.timerInterval = setInterval(()=>{
-        game.timeLeft--;
-        timerEl.textContent = game.timeLeft;
-        if(game.timeLeft <= 5){ timerEl.classList.add('warning'); sound.play('tick'); }
-        if(game.timeLeft <= 0){
-            clearInterval(game.timerInterval);
-            // Time out -> broadcast WRONG to all players (auto)
-            broadcastToPlayers('TIMEOUT', { questionIndex: game.currentQuestionIndex });
-            handleTimeout();
-        }
+function hostStartTimer(){
+    clearInterval(timerInt);
+    let el=document.getElementById('liveTimer');
+    el.textContent=G.timeLeft;el.classList.remove('warn');
+    timerInt=setInterval(()=>{
+        G.timeLeft--;el.textContent=G.timeLeft;
+        if(G.timeLeft<=5){el.classList.add('warn');snd.play('tick')}
+        if(G.timeLeft<=0){clearInterval(timerInt);hostHandleAnswer(G.pi,-1)}
     },1000);
 }
 
-function stopHostTimer(){
-    clearInterval(game.timerInterval);
-}
+function hostStopTimer(){clearInterval(timerInt)}
 
 // ============================================================
-//  HOST CONTROLS
+//  HOST: HANDLE ANSWER
 // ============================================================
-function hostNextQuestion(){
-    // Stop current timer
-    stopHostTimer();
-    
-    // Advance to next question / next player
-    advanceGameTurn();
-    if(game.phase !== 'ended'){
-        broadcastShowQuestion();
-    }
-}
+function hostHandleAnswer(pid,chosen){
+    hostStopTimer();
+    let p=G.players.find(x=>x.id===pid);if(!p)return;
+    let q=G.questions[G.qi];
+    let battle=G.qi>=G.battleStart;
+    let boss=!!q.boss;
+    let mult=battle?2:1;
+    let correct=chosen===q.c;
 
-function hostForceNextTurn(){
-    stopHostTimer();
-    // Skip current player if stuck (emergency)
-    addToastToHost('⏭️ Принудително преминаване към следващ играч', 'event');
-    advanceGameTurn();
-    if(game.phase !== 'ended'){
-        broadcastShowQuestion();
-    }
-}
+    // Show correct on host
+    let cel=document.getElementById('la'+q.c);if(cel)cel.classList.add('show-correct');
+    if(!correct&&chosen>=0){let wel=document.getElementById('la'+chosen);if(wel)wel.classList.add('show-wrong')}
 
-function hostEndGame(){
-    game.phase = 'ended';
-    stopHostTimer();
-    document.getElementById('battleBannerHost').classList.remove('active');
-    broadcastToPlayers('GAME_END', {});
-    showScreen('resultsScreen');
-    calculateAndShowResults();
-}
-
-function advanceGameTurn(){
-    game.currentPlayerIndex++;
-    if(game.currentPlayerIndex >= game.players.length){
-        game.currentPlayerIndex = 0;
-        game.currentQuestionIndex++;
-        if(game.currentQuestionIndex >= game.questions.length){
-            hostEndGame();
-            return;
-        }
-    }
-}
-
-// ============================================================
-//  HANDLE PLAYER ANSWER (received from player)
-function handlePlayerAnswer(playerId, chosenIndex){
-    const qi = game.currentQuestionIndex;
-    const q = game.questions[qi];
-    const player = game.players.find(p=>p.id===playerId);
-    if(!player) return;
-
-    stopHostTimer();
-
-    const isBoss = q.boss || false;
-    const isBattle = qi >= game.battleModeStart;
-    const multiplier = isBattle ? 2 : 1;
-
-    const isCorrect = chosenIndex === q.correct;
-
-    if(isCorrect){
-        // CORRECT
-        sound.play('correct');
-        let base = isBoss ? 1000 : 300;
-        base *= multiplier;
-        
-        if(player.doubleNext){
-            base *= 2;
-            player.doubleNext = false;
-            addToastToHost(`🛢️ ${player.name}: Нефтохим удвои печалбата!`, 'bonus');
-        }
-
-        player.credits += base;
-        player.streak++;
-        player.totalCorrect++;
-
-        if(player.contrabandActive){
-            player.contrabandActive = false;
-            addToastToHost(`🚢 ${player.name}: Контрабандата мина успешно!`, 'bonus');
-        }
-
-        if(player.streak >= 3 && !player.masterHackAvailable){
-            player.masterHackAvailable = true;
-            addToastToHost(`⚡ ${player.name} отключи МАСТЪР ХАК!`, 'hack');
-        }
+    let pts=0;
+    if(correct){
+        snd.play('ok');
+        let base=(boss?1000:300)*mult;
+        if(p.doubleNext){base*=2;p.doubleNext=false;addHostEvt(`🛢️ ${p.name}: Нефтохим ×2!`,'bonus')}
+        p.credits+=base;p.streak++;p.correct++;pts=base;
+        if(p.contrabandActive){p.contrabandActive=false;addHostEvt(`🚢 ${p.name}: Контрабанда ОК!`,'bonus')}
+        if(p.streak>=3&&!p.masterHack){p.masterHack=true;addHostEvt(`⚡ ${p.name} МАСТЪР ХАК!`,'hack')}
+        addHostEvt(`✅ ${p.icon} ${p.name}: +${base} 💰`,'bonus');
 
         // Draw card
-        setTimeout(()=>{ drawCardForPlayer(playerId); }, 800);
-
-        // Broadcast result to ALL
-        broadcastToPlayers('ANSWER_RESULT', {
-            playerId: playerId,
-            correct: true,
-            points: base,
-            streak: player.streak,
-            masterHackAvailable: player.masterHackAvailable
-        });
-
-        // Show next button on host after delay
-        setTimeout(()=>{
-            addToastToHost(`✅ ${player.name} (${player.icon}): +${base} 💰`, 'bonus');
-            renderHostScoreboard();
-        }, 1000);
-
+        setTimeout(()=>hostDrawCard(pid),800);
     } else {
-        // WRONG
-        sound.play('wrong');
-        let penalty = isBoss ? 500 : 0;
-        penalty *= multiplier;
+        snd.play('no');
+        let pen=(boss?500:0)*mult;
+        if(p.contrabandActive){pen+=800;p.contrabandActive=false;addHostEvt(`🚢 ${p.name}: Контрабанда ПРОВАЛ! -800!`,'warn')}
+        p.credits=Math.max(0,p.credits-pen);p.streak=0;p.masterHack=false;p.wrong++;pts=-pen;
+        addHostEvt(`❌ ${p.icon} ${p.name}: -${pen} 💰`,'warn');
 
-        if(player.contrabandActive){
-            penalty += 800;
-            player.contrabandActive = false;
-            addToastToHost(`🚢 ${player.name}: Контрабандата се провали! -800!`, 'warning');
-        }
-
-        player.credits = Math.max(0, player.credits - penalty);
-        player.streak = 0;
-        player.masterHackAvailable = false;
-        player.totalWrong++;
-
-        // GPS Error chance 20%
-        const gpsTrigger = Math.random() < 0.2;
-        
-        broadcastToPlayers('ANSWER_RESULT', {
-            playerId: playerId,
-            correct: false,
-            penalty: penalty,
-            correctAnswer: q.options[q.correct],
-            gpsTrigger: gpsTrigger
-        });
-
-        if(gpsTrigger){
-            // Trigger GPS Error on host overlay
-            triggerGPSErrorOnHost(player);
-        } else {
-            setTimeout(()=>{
-                addToastToHost(`❌ ${player.name} (${player.icon}): -${penalty} 💰 (${q.options[q.correct]})`, 'warning');
-                renderHostScoreboard();
-            }, 1000);
+        // GPS Error 20%
+        if(Math.random()<.2&&chosen>=0){
+            hostGPSError(p);
         }
     }
 
-    renderHostScoreboard();
+    saveState();
+    pushEvent({type:'RESULT',pid:pid,correct:correct,pts:pts,correctAns:q.o[q.c],gps:false});
+    renderHostSB();
+
+    // Auto next after delay (if no card modal / GPS)
+    if(correct){
+        // Wait for card
+    } else if(Math.random()>=.2||chosen<0){
+        setTimeout(()=>hostAdvance(),2500);
+    }
 }
 
-// Handle timeout
-function handleTimeout(){
-    const player = game.players[game.currentPlayerIndex];
-    player.streak = 0;
-    player.masterHackAvailable = false;
-    player.totalWrong++;
-
-    broadcastToPlayers('ANSWER_RESULT', {
-        playerId: player.id,
-        correct: false,
-        penalty: game.questions[game.currentQuestionIndex].boss ? 500 : 0,
-        correctAnswer: game.questions[game.currentQuestionIndex].options[game.questions[game.currentQuestionIndex].correct],
-        gpsTrigger: Math.random() < 0.2
-    });
-
-    const qObj = game.questions[game.currentQuestionIndex];
-    const penalty = qObj.boss ? 500 : 0;
-    
-    addToastToHost(`⏱️ ${player.name} (${player.icon}) време изтече! -${penalty} 💰 (${qObj.options[qObj.correct]})`, 'warning');
-    renderHostScoreboard();
-}
-
-// ============================================================
-//  GPS ERROR ON HOST
-// ============================================================
-function triggerGPSErrorOnHost(player){
-    sound.play('storm');
-    const overlay = document.getElementById('gpsError');
-    overlay.classList.add('active');
-
-    const goLast = Math.random() < 0.5;
-
+function hostGPSError(p){
+    snd.play('storm');
+    document.getElementById('gpsOverlay').classList.add('show');
+    let goLast=Math.random()<.5;
     setTimeout(()=>{
-        overlay.classList.remove('active');
-
-        if(goLast){
-            // Find lowest credits among all players
-            const minCredits = Math.min(...game.players.map(p=>p.credits));
-            player.credits = minCredits;
-            addToastToHost(`📡 GPS ERROR! ${player.name} телепортиран на последно място!`, 'warning');
-        } else {
-            player.credits = Math.max(0, player.credits - 200);
-            addToastToHost(`📡 GPS ERROR! ${player.name} загуби 200 💰!`, 'warning');
-        }
-
-        renderHostScoreboard();
-        // After GPS, advance turn
-        setTimeout(()=>{ hostNextQuestion(); }, 1500);
-    }, 1500);
+        document.getElementById('gpsOverlay').classList.remove('show');
+        if(goLast){let mn=Math.min(...G.players.map(x=>x.credits));p.credits=mn;addHostEvt(`📡 GPS! ${p.name} → последно място!`,'warn')}
+        else{p.credits=Math.max(0,p.credits-200);addHostEvt(`📡 GPS! ${p.name} -200!`,'warn')}
+        saveState();renderHostSB();
+        setTimeout(()=>hostAdvance(),1500);
+    },1500);
 }
 
 // ============================================================
-//  SKIP TURN (Storm)
-function showSkipOverlayOnHost(player){
-    sound.play('storm');
-    document.getElementById('skipPlayerName').textContent = `${player.icon} ${player.name} пропуска следващия ход!`;
-    document.getElementById('skipOverlay').classList.add('active');
-}
-
-function closeSkipOverlay(){
-    document.getElementById('skipOverlay').classList.remove('active');
-    hostNextQuestion();
-}
-
+//  HOST: CARDS
 // ============================================================
-//  CARD SYSTEM (HOST)
-function drawCardForPlayer(playerId){
-    const player = game.players.find(p=>p.id===playerId);
-    if(!player) return;
+function hostDrawCard(pid){
+    let p=G.players.find(x=>x.id===pid);if(!p)return;
+    let tw=CARDS.reduce((s,c)=>s+c.r,0);
+    let r=Math.random()*tw;let card=CARDS[0];
+    for(let c of CARDS){r-=c.r;if(r<=0){card=c;break}}
+    snd.play('card');
+    p.cards.push({n:card.n,e:card.e});
 
-    // Weighted random
-    const weights = CARD_TYPES.map(c=> c.rarity==='common'?4 : c.rarity==='uncommon'?2 : 1);
-    const totalWeight = weights.reduce((a,b)=>a+b,0);
-    let r = Math.random()*totalWeight;
-    let card = CARD_TYPES[0];
-    for(let i=0;i<CARD_TYPES.length;i++){ r-=weights[i]; if(r<=0){ card=CARD_TYPES[i]; break; } }
-
-    sound.play('card');
-    player.cards.push({ name: card.name, emoji: card.emoji });
-
-    // If card requires target -> show modal on HOST with target selection
-    if(card.requiresTarget){
-        showCardModalOnHost(card, playerId);
-    } else {
-        // Auto-execute
-        const result = card.action(player, game);
-        addToastToHost(`${card.emoji} ${player.name}: ${result.msg}`, result.type==='warning'?'warning':'bonus');
-        broadcastToPlayers('CARD_DRAWN', { playerId, cardId: card.id, autoExecuted: true, message: result.msg });
-        renderHostScoreboard();
-    }
-}
-
-function showCardModalOnHost(card, playerId){
-    const player = game.players.find(p=>p.id===playerId);
-    
-    let targetsHTML = '<div class="hack-targets">';
-    game.players.forEach(p=>{
-        if(p.id !== playerId){
-            const shielded = p.shield>0 || p.immunity>0;
-            targetsHTML += `
-                <button class="hack-target-btn" onclick="executeHackCardOnHost('${card.id}', ${playerId}, ${p.id})" ${shielded?'style="opacity:0.5"':''}>
-                    ${p.icon} ${p.name} (${p.credits}💰) ${shielded?'🧂 ЗАЩИТЕН':''}
-                </button>
-            `;
-        }
-    });
-    targetsHTML += '</div>';
-
-    const content = document.getElementById('cardModalContent');
-    content.innerHTML = `
-        <div class="card-draw-animation">${card.emoji}</div>
-        <div class="card-title">${card.name}</div>
-        <div class="card-description">${card.description}</div>
-        <div class="card-effect">${card.effect}</div>
-        <h4 style="color:var(--neon-pink); font-family:'Orbitron',monospace; font-size:0.85rem; margin-bottom:10px;">ИЗБЕРИ ЖЕРТВА за ${player.name}:</h4>
-        ${targetsHTML}
-        <button class="btn btn-small" style="margin-top:10px; background:rgba(255,255,255,0.1); color:#fff; border:1px solid rgba(255,255,255,0.2);" onclick="closeCardModalOnHost()">Пропусни</button>
-    `;
-    document.getElementById('cardModal').classList.add('active');
-
-    // Broadcast to all players: CARD DRAWN (pending target)
-    broadcastToPlayers('CARD_DRAWN', { playerId, cardId: card.id, requiresTarget: true, cardName: card.name, cardEmoji: card.emoji });
-}
-
-function executeHackCardOnHost(cardId, attackerId, targetId){
-    const attacker = game.players.find(p=>p.id===attackerId);
-    const target = game.players.find(p=>p.id===targetId);
-    const card = CARD_TYPES.find(c=>c.id===cardId);
-
-    // Check shield/immunity
-    if(target.shield > 0){
-        target.shield--;
-        addToastToHost(`🧂 ${target.name} блокира хака с щит!`, 'event');
-        sound.play('coin');
-        closeCardModalOnHost();
-        return;
-    }
-    if(target.immunity > 0){
-        addToastToHost(`🦅 ${target.name} е имунизиран!`, 'event');
-        sound.play('coin');
-        closeCardModalOnHost();
-        return;
-    }
-
-    sound.play('hack');
-
-    if(card.hackType === 'steal25'){
-        const stolen = Math.floor(target.credits * 0.25);
-        target.credits -= stolen;
-        attacker.credits += stolen;
-        addToastToHost(`🕵️ ${attacker.name} открадна ${stolen}💰 от ${target.name}!`, 'hack');
-        flashPlayerOnHost(targetId);
-    } else if(card.hackType === 'skipTurn'){
-        target.skipNextTurn = true;
-        addToastToHost(`🌪️ ${target.name} ще пропусне следващия ход!`, 'hack');
-    }
-
-    // Broadcast hack execution
-    broadcastToPlayers('HACK_EXECUTED', {
-        attackerId, targetId, cardId, stolen: card.hackType==='steal25' ? Math.floor(target.credits*0.25) : 0
-    });
-
-    closeCardModalOnHost();
-    renderHostScoreboard();
-}
-
-function closeCardModalOnHost(){
-    document.getElementById('cardModal').classList.remove('active');
-}
-
-// ============================================================
-//  MASTER HACK (from host buttons in scoreboard)
-function executeMasterHackOnHost(attackerId, targetId){
-    const attacker = game.players.find(p=>p.id===attackerId);
-    const target = game.players.find(p=>p.id===targetId);
-
-    if(target.shield > 0){
-        target.shield--;
-        addToastToHost(`🧂 ${target.name} блокира МАСТЪР ХАК!`, 'event');
-        return;
-    }
-    if(target.immunity > 0){
-        addToastToHost(`🦅 ${target.name} имунизиран от МАСТЪР ХАК!`, 'event');
-        return;
-    }
-
-    const stolen = Math.floor(target.credits * 0.3);
-    target.credits -= stolen;
-    attacker.credits += stolen;
-
-    if(target.cards.length > 0){
-        const stolenCard = target.cards.pop();
-        attacker.cards.push(stolenCard);
-        addToastToHost(`⚡ МАСТЪР ХАК! ${attacker.name} открадна ${stolen}💰 + ${stolenCard.emoji} от ${target.name}!`, 'hack');
-    } else {
-        addToastToHost(`⚡ МАСТЪР ХАК! ${attacker.name} открадна ${stolen}💰 от ${target.name}!`, 'hack');
-    }
-
-    sound.play('hack');
-    flashPlayerOnHost(targetId);
-    attacker.masterHackAvailable = false;
-    attacker.streak = 0;
-
-    broadcastToPlayers('MASTER_HACK', { attackerId, targetId, stolen, cardStolen: target.cards.length>0 ? target.cards[target.cards.length] : null });
-
-    renderHostScoreboard();
-}
-
-// ============================================================
-//  HOST: RENDER SCOREBOARD & EVENT LOG
-// ============================================================
-function renderHostScoreboard(){
-    const list = document.getElementById('hostScoreboardList');
-    const sorted = [...game.players].sort((a,b)=> getTotalScore(b)-getTotalScore(a));
-
-    list.innerHTML = sorted.map((p,i)=>{
-        const isCurrent = p.id === game.players[game.currentPlayerIndex]?.id;
-        const total = getTotalScore(p);
-        return `
-            <div class="player-score-item ${isCurrent?'current-turn':''}" id="hostScoreItem${p.id}">
-                <div class="player-score-name">
-                    ${i===0?'👑':''} ${p.icon} ${p.name}
-                    ${p.shield>0?'<span class="shield-indicator">🧂</span>':''}
-                    ${p.immunity>0?'<span class="shield-indicator">🦅</span>':''}
-                    ${p.masterHackAvailable?'<span style="color:var(--neon-orange)">⚡</span>':''}
-                </div>
-                <div class="player-score-stats">
-                    <span class="stat-badge stat-credits">💰 ${p.credits}</span>
-                    <span class="stat-badge stat-ports">⚓ ${p.ports}</span>
-                    <span class="stat-badge stat-tourists">🏖️ ${p.tourists}</span>
-                    <span class="stat-badge stat-resources">⛽ ${p.resources}</span>
-                </div>
-                ${p.streak>=2?`<div class="streak-indicator">🔥 Серия: ${p.streak}</div>`:''}
-                ${p.contrabandActive?'<div class="contraband-warning">🚢 Контрабанда!</div>':''}
-                ${p.masterHackAvailable?`
-                    <div class="master-hack-btns">
-                        ${game.players.filter(t=>t.id!==p.id).map(t=>`
-                            <button class="btn btn-danger btn-small" onclick="executeMasterHackOnHost(${p.id}, ${t.id})">
-                                ⚡ Хакни ${t.name}
-                            </button>
-                        `).join('')}
-                    </div>
-                `:''}
-            </div>
+    if(card.tgt){
+        // Show target selection on host
+        let box=document.getElementById('cardModalBox');
+        let tgts='<div class="hack-targets">';
+        G.players.forEach(t=>{
+            if(t.id!==pid){
+                let sh=t.shield>0||t.immunity>0;
+                tgts+=`<button class="hack-tgt-btn" onclick="hostExecHack('${card.ht}',${pid},${t.id})" ${sh?'style="opacity:.5"':''}>${t.icon} ${t.name} (${t.credits}💰) ${sh?'🧂 ЗАЩИТЕН':''}</button>`;
+            }
+        });
+        tgts+='</div>';
+        box.innerHTML=`
+            <div class="card-anim">${card.e}</div>
+            <div class="card-title">${card.n}</div>
+            <div class="card-desc">${card.d}</div>
+            <h4 style="color:var(--neon-pink);font-family:'Orbitron',monospace;font-size:.8rem;margin:8px 0">ИЗБЕРИ ЖЕРТВА (${p.name}):</h4>
+            ${tgts}
+            <button class="btn btn-small" style="margin-top:10px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)" onclick="hostSkipCard()">Пропусни</button>
         `;
+        document.getElementById('cardModal').classList.add('show');
+    } else {
+        let msg=card.fx(p,G.players);
+        addHostEvt(`${card.e} ${p.name}: ${msg}`,'bonus');
+        pushEvent({type:'CARD',pid:pid,card:card.n,emoji:card.e,msg:msg});
+        saveState();renderHostSB();
+        setTimeout(()=>hostAdvance(),2000);
+    }
+}
+
+function hostExecHack(ht,atkId,tgtId){
+    let atk=G.players.find(x=>x.id===atkId);
+    let tgt=G.players.find(x=>x.id===tgtId);
+    if(tgt.shield>0){tgt.shield--;addHostEvt(`🧂 ${tgt.name} блокира!`,'info');snd.play('ok');document.getElementById('cardModal').classList.remove('show');saveState();renderHostSB();setTimeout(()=>hostAdvance(),1500);return}
+    if(tgt.immunity>0){addHostEvt(`🦅 ${tgt.name} имунизиран!`,'info');snd.play('ok');document.getElementById('cardModal').classList.remove('show');saveState();renderHostSB();setTimeout(()=>hostAdvance(),1500);return}
+    snd.play('hack');
+    if(ht==='steal25'){let s=Math.floor(tgt.credits*.25);tgt.credits-=s;atk.credits+=s;addHostEvt(`🕵️ ${atk.name} открадна ${s}💰 от ${tgt.name}!`,'hack');pushEvent({type:'HACK',atk:atk.name,tgt:tgt.name,stolen:s})}
+    else if(ht==='skip'){tgt.skipNext=true;addHostEvt(`🌪️ ${tgt.name} ще пропусне ход!`,'hack');pushEvent({type:'HACK',atk:atk.name,tgt:tgt.name,skip:true})}
+    document.getElementById('cardModal').classList.remove('show');
+    flashSB(tgtId);
+    saveState();renderHostSB();
+    setTimeout(()=>hostAdvance(),1500);
+}
+
+function hostSkipCard(){
+    document.getElementById('cardModal').classList.remove('show');
+    setTimeout(()=>hostAdvance(),1000);
+}
+
+// ============================================================
+//  HOST: MASTER HACK (from scoreboard)
+// ============================================================
+function hostMasterHack(atkId,tgtId){
+    let atk=G.players.find(x=>x.id===atkId);
+    let tgt=G.players.find(x=>x.id===tgtId);
+    if(tgt.shield>0){tgt.shield--;addHostEvt(`🧂 ${tgt.name} блокира МАСТЪР ХАК!`,'info');saveState();renderHostSB();return}
+    if(tgt.immunity>0){addHostEvt(`🦅 ${tgt.name} имунизиран!`,'info');saveState();renderHostSB();return}
+    let s=Math.floor(tgt.credits*.3);tgt.credits-=s;atk.credits+=s;
+    snd.play('hack');
+    addHostEvt(`⚡ МАСТЪР ХАК! ${atk.name} → ${tgt.name}: ${s}💰`,'hack');
+    pushEvent({type:'MASTER_HACK',atk:atk.name,tgt:tgt.name,stolen:s});
+    atk.masterHack=false;atk.streak=0;
+    flashSB(tgtId);
+    saveState();renderHostSB();
+}
+
+// ============================================================
+//  HOST: ADVANCE / NEXT / END
+// ============================================================
+function hostAdvance(){
+    G.players.forEach(p=>{if(p.immunity>0)p.immunity--});
+    G.pi++;
+    if(G.pi>=G.players.length){G.pi=0;G.qi++;if(G.qi>=G.totalQ){hostEnd();return}}
+    saveState();
+    hostShowQuestion();
+}
+
+function hostNext(){hostStopTimer();hostAdvance()}
+function hostEnd(){
+    G.phase='ended';hostStopTimer();
+    document.getElementById('battleBanner').classList.remove('active');
+    snd.play('win');
+    pushEvent({type:'GAME_END'});
+    saveState();
+    showResults();
+}
+
+// ============================================================
+//  HOST: SCOREBOARD
+// ============================================================
+function renderHostSB(){
+    let el=document.getElementById('hostScoreboard');
+    let sorted=[...G.players].sort((a,b)=>totalScore(b)-totalScore(a));
+    el.innerHTML=sorted.map((p,i)=>{
+        let cur=p.id===G.players[G.pi]?.id;
+        return`<div class="sb-item ${cur?'active-player':''}" id="sb${p.id}">
+            <div class="sb-name">${i===0?'👑':''} ${p.icon} ${p.name} ${p.shield>0?'🧂':''} ${p.immunity>0?'🦅':''} ${p.masterHack?'⚡':''}</div>
+            <div class="sb-stats">
+                <span class="sb-stat s-credits">💰${p.credits}</span>
+                <span class="sb-stat s-ports">⚓${p.ports}</span>
+                <span class="sb-stat s-tourists">🏖️${p.tourists}</span>
+                <span class="sb-stat s-resources">⛽${p.resources}</span>
+            </div>
+            ${p.streak>=2?`<div class="sb-extra">🔥 Серия: ${p.streak}</div>`:''}
+            ${p.contrabandActive?'<div class="sb-extra">🚢 Контрабанда!</div>':''}
+            ${p.masterHack?`<div style="margin-top:4px">${G.players.filter(t=>t.id!==p.id).map(t=>`<button class="btn btn-danger btn-small" style="padding:3px 6px;font-size:.55rem;margin:1px" onclick="hostMasterHack(${p.id},${t.id})">⚡${t.name}</button>`).join('')}</div>`:''}
+        </div>`;
     }).join('');
 }
 
-function flashPlayerOnHost(playerId){
-    const el = document.getElementById(`hostScoreItem${playerId}`);
-    if(el){ el.classList.add('hacked'); setTimeout(()=>el.classList.remove('hacked'),2000); }
+function flashSB(pid){let el=document.getElementById('sb'+pid);if(el){el.classList.add('hacked');setTimeout(()=>el.classList.remove('hacked'),2000)}}
+
+function addHostEvt(msg,type='info'){
+    let el=document.getElementById('hostEvents');
+    let d=document.createElement('div');d.className=`evt evt-${type}`;d.textContent=msg;
+    el.insertBefore(d,el.firstChild);
+    while(el.children.length>15)el.removeChild(el.lastChild);
 }
 
-function addToastToHost(message, type='event'){
-    const log = document.getElementById('hostEventLog');
-    const toast = document.createElement('div');
-    toast.className = `event-toast toast-${type}`;
-    toast.textContent = message;
-    log.appendChild(toast);
-    setTimeout(()=>{ if(toast.parentNode) toast.parentNode.removeChild(toast); }, 3000);
-    while(log.children.length > 8) log.removeChild(log.firstChild);
+// ============================================================
+//  PLAYER: JOIN
+// ============================================================
+function playerJoin(){
+    snd.resume();
+    let name=document.getElementById('pJoinName').value.trim();
+    let code=document.getElementById('pJoinCode').value.trim().toUpperCase();
+    let st=document.getElementById('joinStatus');
+
+    if(!name){st.className='join-status join-error';st.textContent='❌ Въведи име!';return}
+    if(!code){st.className='join-status join-error';st.textContent='❌ Въведи код!';return}
+
+    myName=name;
+
+    // Try to find game
+    let state=loadState();
+    if(!state||state.code!==code){
+        st.className='join-status join-error';st.textContent='❌ Грешен код или играта не е стартирана! Изчакай хоста.';
+        // Start polling for game start
+        startPlayerPoll(code);
+        return;
+    }
+
+    // Find my player slot (by matching name or assigning first available)
+    myId=findMySlot(state,name);
+    if(myId===null){st.className='join-status join-error';st.textContent='❌ Всички места са заети!';return}
+
+    st.className='join-status join-connected';st.textContent=`✅ Свързан като ${state.players[myId].icon} ${state.players[myId].name}!`;
+
+    document.getElementById('pDispName').textContent=`${state.players[myId].icon} ${state.players[myId].name}`;
+    document.getElementById('pDispCode').textContent=`КОД: ${code}`;
+
+    setTimeout(()=>{show('playerGameScreen');startPlayerPoll(code)},800);
 }
 
-function getTotalScore(player){ return player.credits + (player.ports*300) + (player.tourists*200) + (player.resources*150); }
+function findMySlot(state,name){
+    // Try exact name match first
+    let match=state.players.find(p=>p.name.toLowerCase()===name.toLowerCase());
+    if(match)return match.id;
+    // Otherwise assign to first unmatched
+    // For simplicity, just use the name as-is and find closest
+    for(let p of state.players){
+        if(p.name.toLowerCase()===name.toLowerCase())return p.id;
+    }
+    // If no exact match, assign to first player slot
+    // Try partial match
+    for(let p of state.players){
+        if(p.name.toLowerCase().includes(name.toLowerCase().substring(0,3)))return p.id;
+    }
+    // Just assign first slot
+    return 0;
+}
 
 // ============================================================
-//  PLAYER: HANDLE EVENTS RECEIVED FROM HOST
+//  PLAYER: POLL FOR UPDATES
 // ============================================================
-function handlePlayerEvent(ev){
-    const { type, payload } = ev;
+function startPlayerPoll(code){
+    clearInterval(pollInt);
+    lastEventTs=Date.now()-5000; // Get recent events
 
-    switch(type){
-        case 'GAME_START':
-            // Player is now in game
-            document.getElementById('playerWaitingOverlay').classList.remove('active');
-            document.getElementById('playerWaitingText').textContent = 'Играта започна! Готов си!';
-            break;
+    pollInt=setInterval(()=>{
+        let state=loadState();
+        if(!state)return;
+        if(state.code!==code)return;
 
-        case 'NEW_QUESTION':
-            // Show new question to THIS player
-            const q = payload.question;
-            game.currentQuestionIndex = payload.questionIndex;
-            const isMyTurn = payload.currentPlayerId === game.myPlayerId;
-            
-            // Show/hide waiting overlay
-            document.getElementById('playerWaitingOverlay').classList.add('active');
-            document.getElementById('playerWaitingText').textContent = isMyTurn 
-                ? `🎯 ТВОЯТ ХОД! ${payload.currentPlayerIcon} ${payload.currentPlayerName}` 
-                : `⏳ Изчакване: ${payload.currentPlayerIcon} ${payload.currentPlayerName}`;
-
-            // Update your turn indicator
-            document.getElementById('yourTurnIndicator').classList.toggle('active', isMyTurn);
-
-            // Populate question
-            document.getElementById('playerCategory').textContent = q.category;
-            document.getElementById('playerQuestionText').textContent = q.q;
-            
-            // Render answers
-            const grid = document.getElementById('answersGridPlayer');
-            grid.innerHTML = '';
-            const labels = ['A','B','C','D'];
-            q.options.forEach((opt,i)=>{
-                const btn = document.createElement('button');
-                btn.className = 'answer-btn-player';
-                btn.innerHTML = `<span class="answer-label">${labels[i]}</span> ${opt}`;
-                btn.onclick = () => submitPlayerAnswer(i);
-                grid.appendChild(btn);
-            });
-
-            // Hide result
-            const rd = document.getElementById('resultDisplayPlayer');
-            rd.className = 'result-display-player';
-            rd.textContent = '';
-            document.getElementById('pointsChangePlayer').className = 'points-change-player';
-            document.getElementById('pointsChangePlayer').textContent = '';
-
-            // Timer
-            startPlayerTimer(payload.timeLeft || 30, isMyTurn);
-
-            // Battle mode indicator on player (subtle)
-            break;
-
-        case 'ANSWER_RESULT':
-            // Show result to THIS player
-            const rdPlayer = document.getElementById('resultDisplayPlayer');
-            const pcPlayer = document.getElementById('pointsChangePlayer');
-            stopPlayerTimer();
-
-            if(payload.playerId === game.myPlayerId){
-                document.getElementById('playerWaitingOverlay').classList.remove('active');
-                document.getElementById('yourTurnIndicator').classList.remove('active');
-
-                if(payload.correct){
-                    rdPlayer.className = 'result-display-player correct-result';
-                    rdPlayer.textContent = `✅ Правилно! +${payload.points} 💰`;
-                    pcPlayer.className = 'points-change-player points-positive';
-                    pcPlayer.textContent = `+${payload.points} 💰`;
-                    sound.play('correct');
-                } else {
-                    rdPlayer.className = 'result-display-player wrong-result';
-                    rdPlayer.textContent = `❌ Грешно! Верен отговор: ${payload.correctAnswer}`;
-                    pcPlayer.className = 'points-change-player points-negative';
-                    pcPlayer.textContent = `-${payload.penalty} 💰`;
-                    sound.play('wrong');
-                    // GPS trigger on player screen (subtle flash)
-                    if(payload.gpsTrigger){
-                        triggerPlayerGPSError();
-                    }
-                }
-
-                // Disable buttons
-                document.querySelectorAll('.answer-btn-player').forEach(b=>b.classList.add('disabled'));
-
-                // Update streak/shield/immunity in status bar
-                updatePlayerStatusBar();
+        // If we haven't joined yet and game started
+        if(myId===null){
+            myId=findMySlot(state,myName);
+            if(myId!==null){
+                document.getElementById('pDispName').textContent=`${state.players[myId].icon} ${state.players[myId].name}`;
+                document.getElementById('pDispCode').textContent=`КОД: ${code}`;
+                let st=document.getElementById('joinStatus');
+                st.className='join-status join-connected';st.textContent=`✅ Свързан!`;
+                show('playerGameScreen');
             }
-            break;
+        }
 
-        case 'TIMEOUT':
-            if(game.currentQuestionIndex === payload.questionIndex && payload.playerId === game.myPlayerId){
+        if(myId===null)return;
+
+        // Process new events
+        let newEvts=getEvents(lastEventTs);
+        newEvts.forEach(evt=>{
+            if(evt._ts<=lastEventTs)return;
+            lastEventTs=evt._ts;
+            processPlayerEvent(evt,state);
+        });
+
+        // Always update stats
+        let me=state.players.find(p=>p.id===myId);
+        if(me)renderPlayerStats(me);
+
+        // Check if game ended
+        if(state.phase==='ended'){
+            G=state;
+            show('resultsScreen');
+            showResults();
+            clearInterval(pollInt);
+        }
+    },500);
+}
+
+let currentQI=-1;
+let playerAnswered=false;
+
+function processPlayerEvent(evt,state){
+    switch(evt.type){
+        case 'QUESTION':
+            currentQI=evt.qi;
+            playerAnswered=false;
+            let isMyTurn=evt.pid===myId;
+
+            document.getElementById('yourTurnBar').classList.toggle('show',isMyTurn);
+
+            let w=document.getElementById('pWaiting');
+            let qc=document.getElementById('pQContent');
+
+            if(isMyTurn){
+                w.style.display='none';
+                qc.style.display='block';
+                document.getElementById('pBoss').style.display=evt.q.boss?'block':'none';
+                document.getElementById('pCat').textContent=evt.q.cat;
+                document.getElementById('pQText').textContent=evt.q.q;
+                document.getElementById('pResult').className='p-result';
+                document.getElementById('pResult').textContent='';
+                document.getElementById('pPts').className='p-pts';
+                document.getElementById('pPts').textContent='';
+
+                let ag=document.getElementById('pAnswers');ag.innerHTML='';
+                const lb=['A','B','C','D'];
+                evt.q.o.forEach((o,i)=>{
+                    let b=document.createElement('button');b.className='p-ans';b.id='pa'+i;
+                    b.innerHTML=`<span class="ans-label">${lb[i]}</span>${o}`;
+                    b.onclick=()=>playerAnswer(i);
+                    ag.appendChild(b);
+                });
+
+                startPlayerTimer(evt.time||30);
+                if(evt.q.boss)snd.play('boss');
+            } else {
+                w.style.display='flex';
+                qc.style.display='none';
+                document.getElementById('pWaitText').textContent=`⏳ Ход на ${evt.picon} ${evt.pname}`;
                 stopPlayerTimer();
-                document.getElementById('playerWaitingOverlay').classList.remove('active');
-                document.getElementById('yourTurnIndicator').classList.remove('active');
-                const rdPlayer = document.getElementById('resultDisplayPlayer');
-                rdPlayer.className = 'result-display-player wrong-result';
-                rdPlayer.textContent = `⏱️ Времето изтече!`;
-                document.querySelectorAll('.answer-btn-player').forEach(b=>b.classList.add('disabled'));
-                sound.play('wrong');
             }
             break;
 
-        case 'CARD_DRAWN':
-            if(payload.playerId === game.myPlayerId){
-                // If auto-executed, show message
-                if(payload.autoExecuted){
-                    addToastToPlayer(`${payload.message}`, 'bonus');
+        case 'RESULT':
+            if(evt.pid===myId){
+                stopPlayerTimer();
+                let rd=document.getElementById('pResult');
+                let pp=document.getElementById('pPts');
+                if(evt.correct){
+                    rd.className='p-result ok';rd.textContent=`✅ Правилно!`;
+                    pp.className='p-pts pts-plus';pp.textContent=`+${evt.pts} 💰`;
+                    snd.play('ok');
+                } else {
+                    rd.className='p-result fail';rd.textContent=`❌ Грешно! (${evt.correctAns})`;
+                    if(evt.pts<0){pp.className='p-pts pts-minus';pp.textContent=`${evt.pts} 💰`}
+                    snd.play('no');
                 }
-                // If requires target, player will see modal on host — but we can show notification
-                if(payload.requiresTarget){
-                    addToastToPlayer(`🃏 Получи карта: ${payload.cardEmoji} ${payload.cardName} — избери жертва на хоста!`, 'event');
-                }
-                // Refresh cards
-                // We need to update our local player data cards if we have it
+                document.querySelectorAll('.p-ans').forEach(b=>b.classList.add('locked'));
+                document.getElementById('yourTurnBar').classList.remove('show');
             }
             break;
 
-        case 'HACK_EXECUTED':
-            if(payload.targetId === game.myPlayerId){
-                sound.play('hack');
-                // Flash screen or show notification
-                addToastToPlayer(`🕵️ Беше те хакнат! Загуби ${payload.stolen} 💰`, 'hack');
-                // Update credits
-                const me = getMyPlayerData();
-                if(me) me.credits = Math.max(0, me.credits - payload.stolen);
-                renderPlayerStatus(me);
+        case 'CARD':
+            if(evt.pid===myId){
+                addPlayerToast(`${evt.emoji} ${evt.msg}`);
+                let me=state.players.find(p=>p.id===myId);
+                if(me)renderPlayerCards(me);
             }
-            if(payload.attackerId === game.myPlayerId){
-                addToastToPlayer(`🕵️ Открадна ${payload.stolen} 💰!`, 'hack');
-            }
+            break;
+
+        case 'HACK':
+            if(evt.tgt===myName){snd.play('hack');addPlayerToast(`🕵️ ${evt.atk} те хакна! -${evt.stolen||0}💰`)}
+            if(evt.atk===myName)addPlayerToast(`🕵️ Хакна ${evt.tgt}! +${evt.stolen||0}💰`);
             break;
 
         case 'MASTER_HACK':
-            if(payload.targetId === game.myPlayerId){
-                sound.play('hack');
-                addToastToPlayer(`⚡ МАСТЪР ХАК! Загуби ${payload.stolen} 💰`, 'hack');
-                const me = getMyPlayerData();
-                if(me) me.credits = Math.max(0, me.credits - payload.stolen);
-                renderPlayerStatus(me);
-            }
-            if(payload.attackerId === game.myPlayerId){
-                addToastToPlayer(`⚡ МАСТЪР ХАК! Открадна ${payload.stolen} 💰!`, 'hack');
-            }
+            if(evt.tgt===myName){snd.play('hack');addPlayerToast(`⚡ МАСТЪР ХАК от ${evt.atk}! -${evt.stolen}💰`)}
+            break;
+
+        case 'SKIP':
+            if(evt.pid===myId){snd.play('storm');addPlayerToast(`🌪️ Пропускаш ход!`)}
             break;
 
         case 'GAME_END':
-            showScreen('resultsScreen');
-            calculateAndShowResults();
+            G=state;show('resultsScreen');showResults();clearInterval(pollInt);
             break;
     }
 }
 
-// Helper to get my player data from connectedPlayersList
-function getMyPlayerData(){
-    return connectedPlayersList.find(p=>p.id===game.myPlayerId);
+// ============================================================
+//  PLAYER: ANSWER
+// ============================================================
+function playerAnswer(chosen){
+    if(playerAnswered)return;
+    playerAnswered=true;
+    document.querySelectorAll('.p-ans').forEach(b=>b.classList.add('locked'));
+    stopPlayerTimer();
+    document.getElementById('yourTurnBar').classList.remove('show');
+
+    // Find current question to check locally
+    let state=loadState();
+    if(!state)return;
+    let q=state.questions[currentQI];
+    if(!q)return;
+
+    let correct=chosen===q.c;
+
+    // Show on player immediately
+    let cel=document.getElementById('pa'+q.c);if(cel)cel.classList.add('correct');
+    if(!correct){let wel=document.getElementById('pa'+chosen);if(wel)wel.classList.add('wrong')}
+
+    // Tell host (via event)
+    pushEvent({type:'PLAYER_ANSWER',pid:myId,qi:currentQI,chosen:chosen});
+
+    // Host will process this
+    // But since host polls too, we need host to catch it
+    // In single-device mode, we call host directly
+    if(role==='host'){
+        // Already handled
+    }
+}
+
+// HOST: poll for player answers
+function startHostAnswerPoll(){
+    // Already handled via hostHandleAnswer when player is on same device
+    // For cross-device, host polls events
+    setInterval(()=>{
+        if(G.phase!=='playing')return;
+        let evts=getEvents(lastEventTs);
+        evts.forEach(evt=>{
+            if(evt._ts<=lastEventTs)return;
+            lastEventTs=evt._ts;
+            if(evt.type==='PLAYER_ANSWER'&&evt.qi===G.qi&&evt.pid===G.players[G.pi]?.id){
+                hostHandleAnswer(evt.pid,evt.chosen);
+            }
+        });
+    },300);
 }
 
 // ============================================================
-//  PLAYER ACTIONS
+//  PLAYER: TIMER
 // ============================================================
-let playerTimerInterval = null;
-let playerTimeLeft = 30;
+let pTimerInt=null;
+let pTimeLeft=30;
 
-function startPlayerTimer(timeLeft, isMyTurn){
-    playerTimeLeft = timeLeft;
-    const timerEl = document.getElementById('timerDisplayPlayer');
-    timerEl.textContent = playerTimeLeft;
-    timerEl.classList.remove('warning');
-
-    clearInterval(playerTimerInterval);
-    playerTimerInterval = setInterval(()=>{
-        playerTimeLeft--;
-        timerEl.textContent = playerTimeLeft;
-        if(playerTimeLeft <= 5){ timerEl.classList.add('warning'); sound.play('tick'); }
+function startPlayerTimer(t){
+    pTimeLeft=t;clearInterval(pTimerInt);
+    let el=document.getElementById('pTimer');
+    el.textContent=pTimeLeft;el.classList.remove('warn');
+    pTimerInt=setInterval(()=>{
+        pTimeLeft--;el.textContent=pTimeLeft;
+        if(pTimeLeft<=5){el.classList.add('warn');snd.play('tick')}
+        if(pTimeLeft<=0){clearInterval(pTimerInt);if(!playerAnswered){playerAnswer(-1)}}
     },1000);
 }
-
-function stopPlayerTimer(){
-    clearInterval(playerTimerInterval);
-}
-
-function submitPlayerAnswer(chosenIndex){
-    if(game.myPlayerId === null) return;
-    // Disable buttons
-    document.querySelectorAll('.answer-btn-player').forEach(b=>b.classList.add('disabled'));
-    stopPlayerTimer();
-    document.getElementById('playerWaitingOverlay').classList.remove('active');
-    document.getElementById('yourTurnIndicator').classList.remove('active');
-
-    // Send answer to HOST
-    // In real WS: socket.emit('answer', {playerId, questionIndex, chosenIndex})
-    // For demo we simulate by calling host handler directly if we are host, but here players send to host
-    // Since this is single-page simulation, we dispatch event that host listens to
-    window.dispatchEvent(new CustomEvent('playerAnswer', { detail: { playerId: game.myPlayerId, chosenIndex } }));
-}
-
-// Listen for player answers (in simulation: host catches this custom event)
-window.addEventListener('playerAnswer', (e)=>{
-    const { playerId, chosenIndex } = e.detail;
-    handlePlayerAnswer(playerId, chosenIndex);
-});
+function stopPlayerTimer(){clearInterval(pTimerInt)}
 
 // ============================================================
-//  PLAYER UI HELPERS
+//  PLAYER: UI
 // ============================================================
-function renderPlayerStatus(player){
-    if(!player) return;
-    document.getElementById('pCredits').textContent = player.credits;
-    document.getElementById('pPorts').textContent = player.ports;
-    document.getElementById('pTourists').textContent = player.tourists;
-    document.getElementById('pResources').textContent = player.resources;
-
-    const shieldPill = document.getElementById('pShieldPill');
-    const immunityPill = document.getElementById('pImmunityPill');
-    const streakPill = document.getElementById('pStreakPill');
-
-    if(player.shield > 0){
-        shieldPill.style.display = 'inline-block';
-        document.getElementById('pShield').textContent = player.shield;
-    } else shieldPill.style.display = 'none';
-
-    if(player.immunity > 0){
-        immunityPill.style.display = 'inline-block';
-        document.getElementById('pImmunity').textContent = player.immunity;
-    } else immunityPill.style.display = 'none';
-
-    if(player.streak >= 2){
-        streakPill.style.display = 'inline-block';
-        document.getElementById('pStreak').textContent = player.streak;
-    } else streakPill.style.display = 'none';
-}
-
-function updatePlayerStatusBar(){
-    const me = getMyPlayerData();
-    if(me) renderPlayerStatus(me);
-}
-
-function renderPlayerCards(player){
-    const inv = document.getElementById('cardInventoryPlayer');
-    if(!player || player.cards.length === 0){
-        inv.innerHTML = '<p style="color:rgba(255,255,255,0.3); font-size:0.75rem; text-align:center;">Все още нямаш карти</p>';
-        return;
-    }
-    inv.innerHTML = player.cards.map(c=>`
-        <div class="inventory-card-player">
-            <span class="card-emoji">${c.emoji}</span>
-            <span class="card-name">${c.name}</span>
-        </div>
-    `).join('');
-}
-
-function addToastToPlayer(message, type='event'){
-    // Simple temporary notification on player screen (top)
-    const existing = document.createElement('div');
-    existing.style.cssText = `
-        position:fixed; top:70px; left:50%; transform:translateX(-50%);
-        padding:8px 16px; border-radius:8px; font-size:0.75rem; font-family:'Rajdhani',sans-serif;
-        z-index:800; animation:toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards; backdrop-filter:blur(10px);
+function renderPlayerStats(p){
+    let el=document.getElementById('pStats');
+    el.innerHTML=`
+        <span class="p-pill" style="background:rgba(255,208,0,.12);color:var(--neon-yellow)">💰 <b>${p.credits}</b></span>
+        <span class="p-pill" style="background:rgba(0,240,255,.12);color:var(--neon-blue)">⚓ <b>${p.ports}</b></span>
+        <span class="p-pill" style="background:rgba(255,0,110,.12);color:var(--neon-pink)">🏖️ <b>${p.tourists}</b></span>
+        <span class="p-pill" style="background:rgba(57,255,20,.12);color:var(--neon-green)">⛽ <b>${p.resources}</b></span>
+        ${p.shield>0?`<span class="p-pill" style="background:rgba(255,208,0,.2);color:var(--neon-yellow)">🧂 ${p.shield}</span>`:''}
+        ${p.immunity>0?`<span class="p-pill" style="background:rgba(176,38,255,.2);color:var(--neon-purple)">🦅 ${p.immunity}</span>`:''}
+        ${p.streak>=2?`<span class="p-pill" style="background:rgba(255,102,0,.12);color:var(--neon-orange)">🔥 ${p.streak}</span>`:''}
     `;
-    if(type==='hack') existing.style.background='rgba(255,0,110,0.2)'; 
-    else if(type==='bonus') existing.style.background='rgba(57,255,20,0.2)';
-    else if(type==='warning') existing.style.background='rgba(255,208,0,0.2)';
-    else existing.style.background='rgba(176,38,255,0.2)';
-    existing.style.border='1px solid';
-    if(type==='hack') existing.style.borderColor='rgba(255,0,110,0.4)'; 
-    else if(type==='bonus') existing.style.borderColor='rgba(57,255,20,0.4)';
-    else if(type==='warning') existing.style.borderColor='rgba(255,208,0,0.4)';
-    else existing.style.borderColor='rgba(176,38,255,0.4)';
-    existing.style.color = type==='hack'? 'var(--neon-pink)' : type==='bonus'? 'var(--neon-green)' : type==='warning'? 'var(--neon-yellow)' : 'var(--neon-purple)';
-    existing.textContent = message;
-    document.body.appendChild(existing);
-    setTimeout(()=>{ if(existing.parentNode) existing.parentNode.removeChild(existing); }, 3000);
 }
 
-function triggerPlayerGPSError(){
-    // Subtle overlay on player screen
-    const overlay = document.createElement('div');
-    overlay.style.cssText = `
-        position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,0,0,0.1);
-        z-index:900; display:flex; align-items:center; justify-content:center; animation:glitch 0.5s ease;
-    `;
-    overlay.innerHTML = `<div style="font-family:'Orbitron',monospace; font-size:2rem; color:var(--neon-pink); text-shadow:0 0 20px rgba(255,0,110,0.8); animation:errorFlash 0.3s ease infinite;">📡 GPS ERROR!</div>`;
-    document.body.appendChild(overlay);
-    sound.play('storm');
-    setTimeout(()=>{ if(overlay.parentNode) overlay.parentNode.removeChild(overlay); }, 1500);
+function renderPlayerCards(p){
+    let el=document.getElementById('pCardList');
+    if(!p.cards||p.cards.length===0){el.innerHTML='<p style="color:rgba(255,255,255,.3);font-size:.7rem;text-align:center">Няма карти</p>';return}
+    el.innerHTML=p.cards.map(c=>`<div class="p-card-item"><span class="ce">${c.e}</span><span class="cn">${c.n}</span></div>`).join('');
+}
+
+function addPlayerToast(msg){
+    let d=document.createElement('div');
+    d.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);padding:8px 14px;border-radius:8px;font-size:.75rem;z-index:800;background:rgba(176,38,255,.2);border:1px solid rgba(176,38,255,.4);color:var(--neon-purple);animation:fadeIn .3s ease;max-width:90%;text-align:center';
+    d.textContent=msg;
+    document.body.appendChild(d);
+    setTimeout(()=>{if(d.parentNode)d.parentNode.removeChild(d)},3000);
 }
 
 // ============================================================
 //  RESULTS
 // ============================================================
-function calculateAndShowResults(){
-    const sorted = [...game.players].sort((a,b)=> getTotalScore(b)-getTotalScore(a));
-    const winner = sorted[0];
-    document.getElementById('winnerName').textContent = `${winner.icon} ${winner.name}`;
-
-    const rankings = document.getElementById('finalRankings');
-    rankings.innerHTML = sorted.map((p,i)=>{
-        const medals=['🥇','🥈','🥉'];
-        const medal = i<3? medals[i] : `${i+1}.`;
-        const total = getTotalScore(p);
-        return `
-            <div class="ranking-item">
-                <span class="ranking-position">${medal}</span>
-                <span class="ranking-name">${p.icon} ${p.name}</span>
-                <span class="ranking-score">${total} 💰</span>
-            </div>
-            <div style="padding: 0 15px 10px; font-size: 0.75rem; color: rgba(255,255,255,0.5);">
-                Кредити: ${p.credits} | ⚓${p.ports} | 🏖️${p.tourists} | ⛽${p.resources} |
-                ✅${p.totalCorrect} верни | ❌${p.totalWrong} грешни
-            </div>
-        `;
+function showResults(){
+    let sorted=[...G.players].sort((a,b)=>totalScore(b)-totalScore(a));
+    let w=sorted[0];
+    document.getElementById('winnerName').textContent=`${w.icon} ${w.name}`;
+    snd.play('win');
+    let r=document.getElementById('finalRankings');
+    r.innerHTML=sorted.map((p,i)=>{
+        let m=['🥇','🥈','🥉'];
+        let medal=i<3?m[i]:`${i+1}.`;
+        return`<div class="rank-item"><span class="rank-pos">${medal}</span><span class="rank-name">${p.icon} ${p.name}</span><span class="rank-score">${totalScore(p)} 💰</span></div>
+        <div class="rank-details">💰${p.credits} ⚓${p.ports} 🏖️${p.tourists} ⛽${p.resources} ✅${p.correct} ❌${p.wrong}</div>`;
     }).join('');
+    show('resultsScreen');
 }
 
 // ============================================================
-//  UTILITIES
+//  INIT: Start host answer polling if host
 // ============================================================
-function showScreen(id){
-    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-}
-
-function shuffleArray(arr){
-    for(let i=arr.length-1;i>0;i--){
-        const j=Math.floor(Math.random()*(i+1));
-        [arr[i],arr[j]]=[arr[j],arr[i]];
-    }
-    return arr;
-}
-
-// Initialize
+// On host start, also begin polling for player answers
+let origHostStart=hostStart;
+hostStart=function(){
+    origHostStart();
+    lastEventTs=Date.now();
+    startHostAnswerPoll();
+};
 </script>
-
 </body>
 </html>
