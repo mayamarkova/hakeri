@@ -1,1122 +1,329 @@
 <!DOCTYPE html>
 <html lang="bg">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎮 Хакерите на Югоизточния район</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap');
-
-*{margin:0;padding:0;box-sizing:border-box}
-:root{--neon-blue:#00f0ff;--neon-green:#39ff14;--neon-pink:#ff006e;--neon-yellow:#ffd000;--neon-purple:#b026ff;--neon-orange:#ff6600;--dark-bg:#0a0a1a;--panel-bg:rgba(10,10,40,0.9);--card-bg:rgba(20,20,60,0.95)}
-body{font-family:'Rajdhani',sans-serif;background:var(--dark-bg);color:#e0e0e0;min-height:100vh;overflow-x:hidden}
-body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at 20% 50%,rgba(0,240,255,0.08) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(176,38,255,0.08) 0%,transparent 50%),radial-gradient(ellipse at 50% 80%,rgba(57,255,20,0.05) 0%,transparent 50%);z-index:-2}
-body::after{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background-image:linear-gradient(rgba(0,240,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,0.03) 1px,transparent 1px);background-size:50px 50px;z-index:-1;animation:gridScroll 20s linear infinite}
-@keyframes gridScroll{0%{transform:translate(0,0)}100%{transform:translate(50px,50px)}}
-
-.screen{display:none;min-height:100vh;padding:15px}
-.screen.active{display:flex;flex-direction:column;align-items:center;animation:fadeIn .4s ease}
-@keyframes fadeIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
-
-/* ===== ROLE SELECT ===== */
-#roleScreen{justify-content:center;text-align:center}
-.role-title{font-family:'Orbitron',monospace;font-size:clamp(1.5rem,4vw,2.8rem);font-weight:900;text-transform:uppercase;background:linear-gradient(135deg,var(--neon-blue),var(--neon-purple),var(--neon-pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}
-.role-subtitle{font-family:'Orbitron',monospace;font-size:clamp(.8rem,2vw,1.1rem);color:var(--neon-green);margin-bottom:30px;letter-spacing:3px}
-.role-cards{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;max-width:700px}
-.role-card{background:var(--panel-bg);border:2px solid rgba(0,240,255,.2);border-radius:20px;padding:30px 25px;width:280px;cursor:pointer;transition:all .3s;text-align:center}
-.role-card:hover{transform:translateY(-5px);box-shadow:0 10px 40px rgba(0,240,255,.3);border-color:var(--neon-blue)}
-.role-card.host-card:hover{border-color:var(--neon-purple);box-shadow:0 10px 40px rgba(176,38,255,.3)}
-.role-icon{font-size:50px;margin-bottom:12px}
-.role-name{font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--neon-blue);margin-bottom:8px}
-.role-desc{font-size:.85rem;color:rgba(255,255,255,.6);line-height:1.4}
-.logo-map{width:150px;height:150px;border:2px solid var(--neon-blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:60px;background:radial-gradient(circle,rgba(0,240,255,.1),transparent);margin:0 auto 20px;position:relative}
-.logo-map::after{content:'';position:absolute;top:50%;left:50%;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--neon-blue),transparent);transform-origin:left center;animation:radarLine 4s linear infinite}
-@keyframes radarLine{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
-
-/* ===== HOST SETUP ===== */
-#hostSetupScreen{justify-content:center;text-align:center}
-.setup-panel{background:var(--panel-bg);border:1px solid rgba(0,240,255,.3);border-radius:15px;padding:25px;width:95%;max-width:500px;text-align:left}
-.setup-panel h3{font-family:'Orbitron',monospace;color:var(--neon-blue);margin-bottom:15px;font-size:1rem;text-align:center}
-.input-group{margin-bottom:12px}
-.input-group label{display:block;color:var(--neon-green);margin-bottom:5px;font-size:.85rem}
-.input-group input{width:100%;padding:10px 14px;background:rgba(0,240,255,.05);border:1px solid rgba(0,240,255,.3);border-radius:8px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:1rem;outline:none;transition:all .3s}
-.input-group input:focus{border-color:var(--neon-blue);box-shadow:0 0 15px rgba(0,240,255,.3)}
-.count-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.count-btn{padding:8px 16px;background:rgba(0,240,255,.1);border:1px solid rgba(0,240,255,.3);border-radius:8px;color:var(--neon-blue);font-family:'Orbitron',monospace;font-size:.9rem;cursor:pointer;transition:all .3s}
-.count-btn:hover,.count-btn.active{background:rgba(0,240,255,.3);box-shadow:0 0 15px rgba(0,240,255,.4);transform:scale(1.05)}
-.player-names{margin-top:12px;max-height:250px;overflow-y:auto}
-.pname-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.pname-row span{font-family:'Orbitron',monospace;font-size:.75rem;min-width:28px}
-.pname-row input{flex:1;padding:8px 10px;background:rgba(0,240,255,.05);border:1px solid rgba(0,240,255,.2);border-radius:6px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:.9rem;outline:none}
-
-.game-code-display{margin-top:20px;padding:20px;background:rgba(57,255,20,.05);border:2px solid rgba(57,255,20,.3);border-radius:15px;text-align:center}
-.code-label{font-family:'Orbitron',monospace;color:var(--neon-green);font-size:.85rem;margin-bottom:8px}
-.code-value{font-family:'Orbitron',monospace;font-size:2.5rem;color:var(--neon-yellow);letter-spacing:6px;text-shadow:0 0 20px rgba(255,208,0,.4);margin-bottom:8px;user-select:all}
-.code-url{font-size:.7rem;color:rgba(255,255,255,.5);word-break:break-all;margin-bottom:10px}
-.qr-img{width:160px;height:160px;background:#fff;border-radius:10px;padding:5px;margin:0 auto;display:flex;align-items:center;justify-content:center}
-.qr-img img{width:100%;height:100%;image-rendering:pixelated}
-
-.btn{padding:12px 28px;font-family:'Orbitron',monospace;font-size:.9rem;font-weight:700;border:none;border-radius:10px;cursor:pointer;transition:all .3s;text-transform:uppercase;letter-spacing:2px}
-.btn-primary{background:linear-gradient(135deg,var(--neon-blue),var(--neon-purple));color:#fff;box-shadow:0 0 20px rgba(0,240,255,.3)}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 5px 25px rgba(0,240,255,.5)}
-.btn-success{background:linear-gradient(135deg,var(--neon-green),#00aa00);color:#000}
-.btn-danger{background:linear-gradient(135deg,var(--neon-pink),#ff4444);color:#fff}
-.btn-small{padding:8px 16px;font-size:.75rem}
-.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
-
-/* ===== PLAYER JOIN ===== */
-#playerJoinScreen{justify-content:center;text-align:center}
-.join-panel{background:var(--panel-bg);border:1px solid rgba(57,255,20,.3);border-radius:15px;padding:25px;width:95%;max-width:400px}
-.join-panel h3{font-family:'Orbitron',monospace;color:var(--neon-green);margin-bottom:15px;font-size:1rem;text-align:center}
-.join-status{margin-top:12px;padding:10px;border-radius:8px;text-align:center;font-size:.85rem}
-.join-waiting{background:rgba(255,208,0,.1);border:1px solid rgba(255,208,0,.3);color:var(--neon-yellow)}
-.join-connected{background:rgba(57,255,20,.1);border:1px solid rgba(57,255,20,.3);color:var(--neon-green)}
-.join-error{background:rgba(255,0,110,.1);border:1px solid rgba(255,0,110,.3);color:var(--neon-pink)}
-
-/* ===== HOST GAME SCREEN ===== */
-#hostGameScreen{padding:10px}
-.host-header{width:100%;max-width:1400px;display:flex;justify-content:space-between;align-items:center;padding:10px 20px;background:var(--panel-bg);border:1px solid rgba(0,240,255,.2);border-radius:12px;margin-bottom:10px;flex-wrap:wrap;gap:8px}
-.host-title{font-family:'Orbitron',monospace;color:var(--neon-blue);font-size:clamp(.8rem,2vw,1.2rem)}
-.host-round{font-family:'Orbitron',monospace;color:var(--neon-yellow);font-size:clamp(.7rem,1.5vw,.9rem)}
-
-.host-body{width:100%;max-width:1400px;display:grid;grid-template-columns:300px 1fr 300px;gap:12px;flex:1}
-@media(max-width:1000px){.host-body{grid-template-columns:1fr}}
-
-.host-panel{background:var(--panel-bg);border:1px solid rgba(0,240,255,.2);border-radius:12px;padding:15px;overflow-y:auto;max-height:78vh}
-.host-panel h3{font-family:'Orbitron',monospace;font-size:.85rem;margin-bottom:10px;text-align:center;padding-bottom:8px;border-bottom:1px solid rgba(0,240,255,.15)}
-
-/* Scoreboard items */
-.sb-item{padding:8px 10px;margin-bottom:5px;background:rgba(0,240,255,.03);border:1px solid rgba(0,240,255,.1);border-radius:8px;transition:all .3s}
-.sb-item.active-player{border-color:var(--neon-green);box-shadow:0 0 10px rgba(57,255,20,.2);background:rgba(57,255,20,.03)}
-.sb-item.hacked{border-color:var(--neon-pink);animation:hackFlash .4s ease 3}
-@keyframes hackFlash{0%,100%{background:rgba(255,0,110,.03)}50%{background:rgba(255,0,110,.15)}}
-.sb-name{font-weight:700;color:var(--neon-blue);font-size:.85rem;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-.sb-stats{display:flex;gap:6px;margin-top:3px;flex-wrap:wrap}
-.sb-stat{padding:2px 6px;border-radius:4px;font-size:.65rem}
-.s-credits{background:rgba(255,208,0,.12);color:var(--neon-yellow)}
-.s-ports{background:rgba(0,240,255,.12);color:var(--neon-blue)}
-.s-tourists{background:rgba(255,0,110,.12);color:var(--neon-pink)}
-.s-resources{background:rgba(57,255,20,.12);color:var(--neon-green)}
-.sb-extra{font-size:.6rem;color:var(--neon-orange);margin-top:2px}
-
-/* Live center */
-.live-center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.live-timer{font-family:'Orbitron',monospace;font-size:clamp(3rem,8vw,6rem);color:var(--neon-yellow);margin:10px 0;text-shadow:0 0 30px rgba(255,208,0,.3)}
-.live-timer.warn{color:var(--neon-pink);animation:timerBlink .5s ease infinite}
-@keyframes timerBlink{0%,100%{opacity:1}50%{opacity:.3}}
-.live-player{font-family:'Orbitron',monospace;color:var(--neon-green);font-size:clamp(1rem,3vw,1.8rem);padding:8px 20px;background:rgba(57,255,20,.08);border:1px solid rgba(57,255,20,.3);border-radius:10px;margin-bottom:10px}
-.live-question{font-size:clamp(1rem,2.5vw,1.4rem);color:#fff;line-height:1.4;margin:15px 0;min-height:60px}
-.live-category{font-family:'Orbitron',monospace;font-size:.7rem;color:var(--neon-purple);text-transform:uppercase;letter-spacing:2px}
-.live-boss{font-family:'Orbitron',monospace;color:var(--neon-pink);font-size:1rem;animation:bossGlow 1s ease infinite alternate;margin-bottom:8px}
-@keyframes bossGlow{0%{text-shadow:0 0 10px rgba(255,0,110,.5)}100%{text-shadow:0 0 25px rgba(255,0,110,.8)}}
-.live-answers{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:500px}
-.live-ans{padding:10px;background:rgba(0,240,255,.04);border:1px solid rgba(0,240,255,.15);border-radius:8px;font-size:.85rem;color:#bbb;text-align:left}
-.live-ans.show-correct{border-color:var(--neon-green);background:rgba(57,255,20,.1);color:var(--neon-green)}
-.live-ans.show-wrong{border-color:var(--neon-pink);background:rgba(255,0,110,.1);color:var(--neon-pink)}
-.ans-label{font-family:'Orbitron',monospace;color:var(--neon-blue);margin-right:6px;font-size:.75rem}
-.battle-banner{width:100%;padding:6px;text-align:center;font-family:'Orbitron',monospace;font-size:.8rem;color:var(--neon-pink);background:rgba(255,0,110,.08);border:1px solid rgba(255,0,110,.2);border-radius:8px;margin-bottom:8px;animation:battlePulse 1s ease infinite;display:none}
-.battle-banner.active{display:block}
-@keyframes battlePulse{0%,100%{opacity:.7}50%{opacity:1}}
-
-/* Events */
-.evt{padding:8px 10px;margin-bottom:5px;border-radius:8px;font-size:.75rem;animation:evtIn .3s ease}
-@keyframes evtIn{from{transform:translateX(100px);opacity:0}to{transform:translateX(0);opacity:1}}
-.evt-hack{background:rgba(255,0,110,.15);border:1px solid rgba(255,0,110,.3);color:var(--neon-pink)}
-.evt-bonus{background:rgba(57,255,20,.15);border:1px solid rgba(57,255,20,.3);color:var(--neon-green)}
-.evt-warn{background:rgba(255,208,0,.15);border:1px solid rgba(255,208,0,.3);color:var(--neon-yellow)}
-.evt-info{background:rgba(176,38,255,.15);border:1px solid rgba(176,38,255,.3);color:var(--neon-purple)}
-
-/* Host controls */
-.host-controls{display:flex;gap:8px;flex-wrap:wrap}
-
-/* ===== PLAYER GAME SCREEN ===== */
-#playerGameScreen{max-width:500px;margin:0 auto;padding:10px}
-.p-header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--panel-bg);border:1px solid rgba(0,240,255,.2);border-radius:10px;margin-bottom:10px}
-.p-name{font-family:'Orbitron',monospace;color:var(--neon-green);font-size:.95rem}
-.p-code{font-family:'Orbitron',monospace;color:var(--neon-yellow);font-size:.7rem}
-.p-stats{display:flex;gap:6px;flex-wrap:wrap;padding:6px 10px;background:rgba(0,240,255,.04);border:1px solid rgba(0,240,255,.15);border-radius:8px;margin-bottom:10px;font-size:.7rem}
-.p-pill{padding:3px 7px;border-radius:5px}
-
-.p-question-card{background:var(--panel-bg);border:1px solid rgba(0,240,255,.2);border-radius:15px;padding:18px;margin-bottom:10px;position:relative;min-height:350px}
-.p-waiting{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(10,10,26,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:15px;z-index:10}
-.p-spinner{width:40px;height:40px;border:3px solid rgba(0,240,255,.2);border-top-color:var(--neon-blue);border-radius:50%;animation:spin 1s linear infinite;margin-bottom:10px}
-@keyframes spin{to{transform:rotate(360deg)}}
-.p-wait-text{font-family:'Orbitron',monospace;font-size:.9rem;color:var(--neon-blue);text-align:center}
-
-.p-cat{font-family:'Orbitron',monospace;font-size:.65rem;color:var(--neon-purple);text-transform:uppercase;letter-spacing:2px;text-align:center;margin-bottom:4px}
-.p-boss{font-family:'Orbitron',monospace;color:var(--neon-pink);text-align:center;margin-bottom:5px;animation:bossGlow 1s ease infinite alternate}
-.p-qtext{font-size:1.05rem;text-align:center;margin:12px 0;line-height:1.4;color:#fff;min-height:50px}
-.p-timer{font-family:'Orbitron',monospace;font-size:2rem;text-align:center;color:var(--neon-yellow);margin:8px 0;padding:8px;background:rgba(255,208,0,.05);border-radius:8px}
-.p-timer.warn{color:var(--neon-pink);animation:timerBlink .5s ease infinite}
-.p-answers{display:grid;grid-template-columns:1fr;gap:8px}
-.p-ans{padding:12px 14px;background:rgba(0,240,255,.04);border:2px solid rgba(0,240,255,.2);border-radius:10px;color:#e0e0e0;font-family:'Rajdhani',sans-serif;font-size:1rem;cursor:pointer;transition:all .3s;text-align:left}
-.p-ans:hover:not(.locked){border-color:var(--neon-blue);background:rgba(0,240,255,.1);transform:translateX(4px)}
-.p-ans.correct{border-color:var(--neon-green)!important;background:rgba(57,255,20,.15)!important;box-shadow:0 0 15px rgba(57,255,20,.3)}
-.p-ans.wrong{border-color:var(--neon-pink)!important;background:rgba(255,0,110,.15)!important;box-shadow:0 0 15px rgba(255,0,110,.3)}
-.p-ans.locked{pointer-events:none;opacity:.5}
-.p-result{display:none;padding:10px;border-radius:8px;margin-top:8px;font-size:.9rem;text-align:center}
-.p-result.ok{display:block;background:rgba(57,255,20,.1);border:1px solid rgba(57,255,20,.3);color:var(--neon-green)}
-.p-result.fail{display:block;background:rgba(255,0,110,.1);border:1px solid rgba(255,0,110,.3);color:var(--neon-pink)}
-.p-pts{font-family:'Orbitron',monospace;font-size:1.2rem;text-align:center;margin:8px 0;animation:ptsPop .5s ease}
-@keyframes ptsPop{0%{transform:scale(0)}50%{transform:scale(1.3)}100%{transform:scale(1)}}
-.pts-plus{color:var(--neon-green)}.pts-minus{color:var(--neon-pink)}
-
-.p-cards{background:var(--panel-bg);border:1px solid rgba(176,38,255,.2);border-radius:12px;padding:12px}
-.p-cards h4{font-family:'Orbitron',monospace;color:var(--neon-purple);font-size:.75rem;margin-bottom:8px;text-align:center}
-.p-card-item{display:flex;align-items:center;gap:6px;padding:6px;background:rgba(176,38,255,.04);border:1px solid rgba(176,38,255,.15);border-radius:6px;font-size:.75rem;margin-bottom:4px}
-.p-card-item .ce{font-size:1.1rem}.p-card-item .cn{flex:1;color:var(--neon-yellow);font-weight:600;font-size:.7rem}
-
-.your-turn-bar{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);padding:10px 22px;background:linear-gradient(135deg,var(--neon-green),#00aa00);color:#000;font-family:'Orbitron',monospace;font-weight:700;border-radius:50px;box-shadow:0 0 25px rgba(57,255,20,.5);z-index:700;display:none;animation:pulse 1s ease infinite;font-size:.85rem}
-.your-turn-bar.show{display:block}
-@keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.04)}}
-
-/* Card modal */
-.modal-bg{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(5px)}
-.modal-bg.show{display:flex}
-.modal-box{background:var(--card-bg);border:2px solid var(--neon-purple);border-radius:20px;padding:25px;max-width:420px;width:90%;text-align:center;box-shadow:0 0 40px rgba(176,38,255,.3)}
-.card-anim{font-size:55px;margin-bottom:12px;animation:cardBounce .6s ease}
-@keyframes cardBounce{0%{transform:scale(0) rotate(-180deg);opacity:0}50%{transform:scale(1.3) rotate(10deg)}100%{transform:scale(1) rotate(0);opacity:1}}
-.card-title{font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--neon-yellow);margin-bottom:8px}
-.card-desc{color:#ccc;margin-bottom:12px;line-height:1.4;font-size:.9rem}
-.card-fx{font-family:'Orbitron',monospace;font-size:.8rem;color:var(--neon-green);padding:6px 12px;background:rgba(57,255,20,.1);border-radius:8px;margin-bottom:12px}
-.hack-targets{display:flex;flex-direction:column;gap:6px;margin:12px 0}
-.hack-tgt-btn{padding:10px;background:rgba(255,0,110,.08);border:1px solid rgba(255,0,110,.25);border-radius:8px;color:#fff;font-family:'Rajdhani',sans-serif;cursor:pointer;transition:all .3s;font-size:.9rem}
-.hack-tgt-btn:hover{background:rgba(255,0,110,.25);border-color:var(--neon-pink)}
-
-/* GPS Error */
-.gps-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(255,0,0,.12);z-index:999;align-items:center;justify-content:center}
-.gps-overlay.show{display:flex;animation:glitch .5s ease}
-@keyframes glitch{0%{transform:translate(0)}20%{transform:translate(-4px,4px)}40%{transform:translate(4px,-4px)}60%{transform:translate(-3px,-3px)}80%{transform:translate(3px,3px)}100%{transform:translate(0)}}
-.gps-text{font-family:'Orbitron',monospace;font-size:clamp(2rem,6vw,4rem);color:var(--neon-pink);text-shadow:0 0 30px rgba(255,0,110,.8);animation:errorFlash .3s ease infinite}
-@keyframes errorFlash{0%,100%{opacity:1}50%{opacity:.5}}
-
-/* Results */
-#resultsScreen{justify-content:center;text-align:center}
-.results-box{background:var(--panel-bg);border:2px solid var(--neon-yellow);border-radius:20px;padding:25px;max-width:600px;width:95%;box-shadow:0 0 40px rgba(255,208,0,.2)}
-.winner-crown{font-size:55px;animation:crownBounce 1s ease infinite}
-@keyframes crownBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.winner-name{font-family:'Orbitron',monospace;font-size:1.8rem;color:var(--neon-yellow);margin:8px 0}
-.rank-item{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin-bottom:6px;background:rgba(0,240,255,.03);border:1px solid rgba(0,240,255,.1);border-radius:8px}
-.rank-item:first-child{border-color:var(--neon-yellow);background:rgba(255,208,0,.04)}
-.rank-pos{font-family:'Orbitron',monospace;color:var(--neon-blue);margin-right:8px;font-size:.9rem}
-.rank-name{flex:1;font-weight:700;font-size:.9rem}
-.rank-score{font-family:'Orbitron',monospace;color:var(--neon-yellow);font-size:.9rem}
-.rank-details{font-size:.65rem;color:rgba(255,255,255,.4);padding:0 12px 8px}
-
-.sound-btn{position:fixed;top:8px;right:8px;z-index:600;background:var(--panel-bg);border:1px solid rgba(0,240,255,.3);border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;color:var(--neon-blue)}
-
-::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:rgba(0,0,0,.3)}::-webkit-scrollbar-thumb{background:rgba(0,240,255,.3);border-radius:3px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Хакерите на Югоизточния район</title>
+  <style>
+    :root{
+      --bg:#050713; --panel:#0c122b; --panel2:#111a3d; --cyan:#00f5ff; --pink:#ff2bd6;
+      --green:#28ff9c; --yellow:#ffd166; --red:#ff4d6d; --blue:#6aa9ff; --text:#f6f8ff; --muted:#a7b0d6;
+      --line:rgba(0,245,255,.25); --shadow:0 0 24px rgba(0,245,255,.18),0 0 70px rgba(255,43,214,.08);
+    }
+    *{box-sizing:border-box} html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--text);background:#040612;}
+    body{background:
+      radial-gradient(circle at 10% 10%,rgba(0,245,255,.18),transparent 30%),
+      radial-gradient(circle at 88% 18%,rgba(255,43,214,.16),transparent 34%),
+      linear-gradient(135deg,#03040c,#07102a 48%,#040612); overflow-x:hidden;}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background-image:linear-gradient(rgba(0,245,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,.12) 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(circle,#000 10%,transparent 78%)}
+    header{text-align:center;padding:18px 12px 4px;position:relative} h1{margin:0;font-size:clamp(25px,5vw,58px);line-height:1;text-shadow:0 0 12px rgba(0,245,255,.7),0 0 28px rgba(255,43,214,.35)}
+    .subtitle{color:var(--muted);margin-top:9px;font-size:clamp(13px,2vw,17px)} .wrap{width:min(1180px,94vw);margin:14px auto 32px;position:relative}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:15px}.col-4{grid-column:span 4}.col-5{grid-column:span 5}.col-6{grid-column:span 6}.col-7{grid-column:span 7}.col-8{grid-column:span 8}.col-12{grid-column:span 12}@media(max-width:850px){.col-4,.col-5,.col-6,.col-7,.col-8{grid-column:span 12}header{padding-top:12px}.subtitle{font-size:13px}}
+    .card{background:linear-gradient(180deg,rgba(17,26,61,.94),rgba(7,10,25,.95));border:1px solid var(--line);border-radius:23px;padding:17px;box-shadow:var(--shadow);backdrop-filter:blur(7px)}
+    .glass{background:rgba(4,8,22,.58);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.space{justify-content:space-between}.center{text-align:center}.muted{color:var(--muted)}
+    input,select{width:100%;padding:14px;border-radius:15px;border:1px solid rgba(0,245,255,.28);background:#060a1c;color:var(--text);font-size:16px;outline:none}input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,245,255,.12)}
+    button{border:0;border-radius:16px;padding:13px 15px;font-weight:900;color:#021019;background:linear-gradient(135deg,var(--cyan),var(--green));cursor:pointer;box-shadow:0 0 18px rgba(0,245,255,.25);transition:.14s transform,.14s filter}button:hover{transform:translateY(-1px);filter:brightness(1.08)}button:disabled{opacity:.5;cursor:not-allowed;transform:none}.btn2{background:linear-gradient(135deg,var(--pink),#8b5cf6);color:#fff}.btn3{background:linear-gradient(135deg,var(--yellow),#ff9f1c)}.danger{background:linear-gradient(135deg,var(--red),#ff8fa3);color:white}.ghost{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.18);box-shadow:none}.small{font-size:13px;padding:9px 11px;border-radius:12px}.wide{width:100%;text-align:left}
+    .pill{display:inline-flex;gap:7px;align-items:center;border:1px solid rgba(0,245,255,.25);border-radius:999px;padding:7px 10px;background:#060a1a;color:var(--muted);font-size:13px}.scorebig{font-size:clamp(36px,8vw,82px);font-weight:1000;color:var(--green);text-shadow:0 0 19px rgba(40,255,156,.55);line-height:1}
+    .answer{width:100%;text-align:left;margin:8px 0;padding:16px;color:var(--text);background:linear-gradient(135deg,#101b42,#0a0e22);border:1px solid rgba(0,245,255,.18);box-shadow:none}.answer.correct{border-color:var(--green);box-shadow:0 0 20px rgba(40,255,156,.24)}.answer.wrong{border-color:var(--red);box-shadow:0 0 20px rgba(255,77,109,.21)}
+    .leader{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;padding:12px;margin:8px 0;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:16px}.rank{width:33px;height:33px;border-radius:50%;display:grid;place-items:center;background:rgba(0,245,255,.12);color:var(--cyan);font-weight:950}.name{font-weight:900}.score{font-weight:950;color:var(--yellow)}
+    .event{border-left:3px solid var(--cyan);padding:10px 12px;margin:9px 0;background:rgba(0,245,255,.06);border-radius:0 14px 14px 0}.event.bad{border-left-color:var(--red);background:rgba(255,77,109,.08)}.event.good{border-left-color:var(--green);background:rgba(40,255,156,.08)}
+    .radar{height:280px;border-radius:23px;position:relative;overflow:hidden;background:radial-gradient(circle,#0e234c 0,#071027 55%,#030611 100%);border:1px solid rgba(0,245,255,.25)}.radar:before{content:"";position:absolute;inset:18px;border-radius:50%;border:1px solid rgba(0,245,255,.29);box-shadow:inset 0 0 0 42px rgba(0,245,255,.025),inset 0 0 0 84px rgba(0,245,255,.025)}.radar:after{content:"";position:absolute;width:50%;height:50%;left:50%;top:50%;transform-origin:0 0;background:linear-gradient(45deg,rgba(0,245,255,.35),transparent 52%);animation:sweep 3s linear infinite}@keyframes sweep{to{transform:rotate(360deg)}}.dot{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--green);box-shadow:0 0 14px var(--green)}.dot.b{background:var(--pink);box-shadow:0 0 14px var(--pink)}.map-label{position:absolute;color:#d5f0ff;font-weight:900;font-size:13px;text-shadow:0 0 8px #000}
+    .hidden{display:none!important}.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0b1025;border:1px solid rgba(0,245,255,.32);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);z-index:50;max-width:min(720px,92vw)}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:grid;place-items:center;z-index:40;padding:18px}.modal-box{width:min(620px,96vw);background:linear-gradient(180deg,#11183a,#070a19);border:1px solid rgba(0,245,255,.35);border-radius:24px;padding:20px;box-shadow:0 0 50px rgba(0,245,255,.2)}.linkbox{font-family:ui-monospace,Consolas,monospace;word-break:break-all;color:var(--green);background:#02050e;padding:12px;border-radius:12px;border:1px solid rgba(40,255,156,.25)}
+  </style>
 </head>
 <body>
+<header>
+  <h1>⚡ Хакерите на Югоизточния район</h1>
+  <div class="subtitle">Blooket-style Geography Battle • 10. клас • всеки играе сам, хаква без милост и учи география почти случайно</div>
+</header>
+<div class="wrap" id="app"></div>
+<div id="toast" class="toast hidden"></div>
 
-<div class="sound-btn" id="soundBtn" onclick="snd.toggle()">🔊</div>
-<div class="gps-overlay" id="gpsOverlay"><div class="gps-text">📡 GPS ERROR!</div></div>
-<div class="modal-bg" id="cardModal"><div class="modal-box" id="cardModalBox"></div></div>
+<script type="module">
+/*
+  ЗА РЕАЛНА ИГРА С ТЕЛЕФОНИ + ПРОЕКТОР:
+  1) Създай Firebase проект.
+  2) Build → Realtime Database → Create database.
+  3) За тест в клас може временно Rules:
+     { "rules": { "geoHackAutoRooms": { "$room": { ".read": true, ".write": true } } } }
+  4) Project settings → Web app → копирай firebaseConfig тук.
 
-<!-- ===== 1. ROLE SELECT ===== -->
-<div class="screen active" id="roleScreen">
-    <div class="logo-map">🗺️</div>
-    <h1 class="role-title">Хакерите на<br>Югоизточния район</h1>
-    <p class="role-subtitle">// GEOGRAPHY BATTLE //</p>
-    <div class="role-cards">
-        <div class="role-card host-card" onclick="goHostSetup()">
-            <div class="role-icon">🖥️</div>
-            <div class="role-name">ХОСТ (Проектор)</div>
-            <div class="role-desc">Отвори на компютъра,<br>свързан с проектора.<br>Вижда класация + хакове.</div>
-        </div>
-        <div class="role-card" onclick="goPlayerJoin()">
-            <div class="role-icon">📱</div>
-            <div class="role-name">ИГРАЧ (Телефон)</div>
-            <div class="role-desc">Отвори на телефона си.<br>Вижда въпроси + отговори.<br>Натисни за да играеш!</div>
-        </div>
-    </div>
-</div>
+  Без Firebase файлът работи като самостоятелно demo на едно устройство.
+*/
+const firebaseConfig = {
+  apiKey: "AIzaSyBiUmWwlLGuM1YMnt3ZN2VeRruEdivvO04",
+  authDomain: "geohaker.firebaseapp.com",
+  databaseURL: "https://geohaker-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "geohaker",
+  storageBucket: "geohaker.firebasestorage.app",
+  messagingSenderId: "30290019637",
+  appId: "1:30290019637:web:ee1aaf48555cba7394787c"
+};
 
-<!-- ===== 2. HOST SETUP ===== -->
-<div class="screen" id="hostSetupScreen">
-    <h2 style="font-family:'Orbitron',monospace;color:var(--neon-blue);margin-bottom:15px;font-size:1.3rem;">🖥️ НАСТРОЙКА НА ХОСТА</h2>
-    <div class="setup-panel">
-        <h3>⚡ ИГРАЧИ</h3>
-        <div class="input-group">
-            <label>Брой играчи:</label>
-            <div class="count-btns" id="countBtns"></div>
-        </div>
-        <div class="player-names" id="playerNames"></div>
-    </div>
+let db=null, ref=null, set=null, get=null, update=null, onValue=null, push=null;
+const FIREBASE_READY = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes('PASTE_');
+if(FIREBASE_READY){
+  const appMod = await import('https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js');
+  const dbMod = await import('https://www.gstatic.com/firebasejs/10.12.4/firebase-database.js');
+  const fb = appMod.initializeApp(firebaseConfig);
+  db = dbMod.getDatabase(fb);
+  ({ref,set,get,update,onValue,push} = dbMod);
+}
 
-    <div class="game-code-display" id="codeDisplay">
-        <div class="code-label">📡 КОД ЗА ИГРАЧИТЕ:</div>
-        <div class="code-value" id="gameCodeVal">----</div>
-        <div class="code-url" id="gameCodeUrl"></div>
-        <div class="qr-img" id="qrImg"><span style="font-size:2rem">📲</span></div>
-        <p style="font-size:.7rem;color:rgba(255,255,255,.5);margin-top:8px;">Учениците трябва да отворят същия URL и да изберат „ИГРАЧ"</p>
-    </div>
-
-    <button class="btn btn-primary" onclick="hostStart()" style="margin-top:15px;width:95%;max-width:500px;">🚀 СТАРТИРАЙ ИГРАТА</button>
-</div>
-
-<!-- ===== 3. PLAYER JOIN ===== -->
-<div class="screen" id="playerJoinScreen">
-    <h2 style="font-family:'Orbitron',monospace;color:var(--neon-green);margin-bottom:15px;font-size:1.3rem;">📱 ВХОД НА ИГРАЧ</h2>
-    <div class="join-panel">
-        <h3>🔗 ПРИСЪЕДИНИ СЕ</h3>
-        <div class="input-group">
-            <label>Твоето хакерско име:</label>
-            <input type="text" id="pJoinName" placeholder="Напр. CyberHawk" maxlength="15" autocomplete="off">
-        </div>
-        <div class="input-group">
-            <label>Код на играта (от проектора):</label>
-            <input type="text" id="pJoinCode" placeholder="Напр. GEO-A3F7" maxlength="10" autocomplete="off" style="font-family:'Orbitron',monospace;text-transform:uppercase;letter-spacing:3px;text-align:center;font-size:1.2rem;">
-        </div>
-        <button class="btn btn-success" onclick="playerJoin()" style="width:100%;margin-top:8px;">🔗 ВЛЕЗ В ИГРАТА</button>
-        <div class="join-status join-waiting" id="joinStatus">⏳ Въведи код и име, после натисни „ВЛЕЗ"</div>
-    </div>
-</div>
-
-<!-- ===== 4. HOST GAME SCREEN ===== -->
-<div class="screen" id="hostGameScreen">
-    <div class="host-header">
-        <div class="host-title">🎮 Хакерите на Югоизточния район</div>
-        <div class="host-round" id="hostRound">РУНД 0/0</div>
-        <div class="host-controls">
-            <button class="btn btn-primary btn-small" id="hostNextBtn" onclick="hostNext()">▶ СЛЕДВАЩ</button>
-            <button class="btn btn-danger btn-small" onclick="hostEnd()">⏹ КРАЙ</button>
-        </div>
-    </div>
-    <div class="battle-banner" id="battleBanner">⚔️ БИТКА ЗА БУРГАС — ТОЧКИТЕ ×2! ⚔️</div>
-    <div class="host-body">
-        <div class="host-panel" style="border-color:rgba(0,240,255,.25)">
-            <h3 style="color:var(--neon-blue)">📊 КЛАСАЦИЯ</h3>
-            <div id="hostScoreboard"></div>
-        </div>
-        <div class="host-panel live-center" style="border-color:rgba(57,255,20,.25)">
-            <div class="live-player" id="livePlayer">---</div>
-            <div class="live-boss" id="liveBoss" style="display:none">👹 БОС ВЪПРОС — ×2!</div>
-            <div class="live-category" id="liveCat">---</div>
-            <div class="live-question" id="liveQ">Изчакване...</div>
-            <div class="live-timer" id="liveTimer">--</div>
-            <div class="live-answers" id="liveAnswers"></div>
-        </div>
-        <div class="host-panel" style="border-color:rgba(176,38,255,.25)">
-            <h3 style="color:var(--neon-purple)">📰 СЪБИТИЯ</h3>
-            <div id="hostEvents"></div>
-        </div>
-    </div>
-</div>
-
-<!-- ===== 5. PLAYER GAME SCREEN ===== -->
-<div class="screen" id="playerGameScreen">
-    <div class="p-header">
-        <div class="p-name" id="pDispName">Хакер</div>
-        <div class="p-code" id="pDispCode">---</div>
-    </div>
-    <div class="p-stats" id="pStats"></div>
-    <div class="p-question-card" id="pQCard">
-        <div class="p-waiting" id="pWaiting">
-            <div class="p-spinner"></div>
-            <div class="p-wait-text" id="pWaitText">Изчакване на хоста...</div>
-        </div>
-        <div id="pQContent" style="display:none">
-            <div class="p-boss" id="pBoss" style="display:none">👹 БОС ВЪПРОС!</div>
-            <div class="p-cat" id="pCat">---</div>
-            <div class="p-qtext" id="pQText">...</div>
-            <div class="p-timer" id="pTimer">--</div>
-            <div class="p-answers" id="pAnswers"></div>
-            <div class="p-result" id="pResult"></div>
-            <div class="p-pts" id="pPts"></div>
-        </div>
-    </div>
-    <div class="p-cards">
-        <h4>🃏 ТВОИ КАРТИ</h4>
-        <div id="pCardList"><p style="color:rgba(255,255,255,.3);font-size:.7rem;text-align:center">Все още нямаш карти</p></div>
-    </div>
-    <div class="your-turn-bar" id="yourTurnBar">🎯 ТВОЯТ ХОД!</div>
-</div>
-
-<!-- ===== 6. RESULTS ===== -->
-<div class="screen" id="resultsScreen">
-    <div class="results-box">
-        <div class="winner-crown">👑</div>
-        <h2 style="font-family:'Orbitron',monospace;color:var(--neon-blue);margin-bottom:5px;font-size:1.1rem">ЗАВОЕВАТЕЛЯТ НА ЮГОИЗТОКА</h2>
-        <div class="winner-name" id="winnerName">???</div>
-        <div id="finalRankings" style="margin:15px 0;text-align:left"></div>
-        <button class="btn btn-primary" onclick="location.reload()">🔄 НОВА ИГРА</button>
-    </div>
-</div>
-
-<script>
-// ============================================================
-//  QUESTIONS
-// ============================================================
-const ALL_Q=[
-{q:"Кой е административният център на Югоизточния район?",o:["Бургас","Сливен","Ямбол","Стара Загора"],c:0,cat:"Градове"},
-{q:"Кой е вторият най-голям град в Югоизточния район?",o:["Сливен","Стара Загора","Ямбол","Казанлък"],c:1,cat:"Градове"},
-{q:"В кой залив се намира Бургас?",o:["Бургаски залив","Варненски залив","Созополски залив","Несебърски залив"],c:0,cat:"География"},
-{q:"Коя планина е в южната част на района?",o:["Странджа","Родопи","Рила","Пирин"],c:0,cat:"Релеф"},
-{q:"Кой нефтохимически комплекс е край Бургас?",o:["Лукойл Нефтохим","ОМВ","Шел","ТоталЕнерджис"],c:0,cat:"Промишленост"},
-{q:"Кое езеро е известно с добива на сол и лечебна кал?",o:["Атанасовско езеро","Бургаско езеро","Мандренско езеро","Поморийско езеро"],c:0,cat:"Природа"},
-{q:"Кой морски курорт е най-големият?",o:["Слънчев бряг","Созопол","Приморско","Китен"],c:0,cat:"Туризъм"},
-{q:"Кое пристанище е най-голямото?",o:["Пристанище Бургас","Пристанище Несебър","Пристанище Созопол","Пристанище Поморие"],c:0,cat:"Транспорт"},
-{q:"Коя река е най-дълга в района?",o:["Тунджа","Марица","Струма","Арда"],c:0,cat:"Хидрография"},
-{q:"Какъв отрасъл е характерен за Сливен?",o:["Текстилна промишленост","Металургия","Корабостроене","Виноделие"],c:0,cat:"Промишленост"},
-{q:"Кой античен град е на полуострова в Несебър?",o:["Месемврия","Аполония","Филипопол","Сердика"],c:0,cat:"История"},
-{q:"Какъв тип климат преобладава по Черноморието?",o:["Преходноконтинентален с черноморско влияние","Средиземноморски","Океански","Субтропичен"],c:0,cat:"Климат"},
-{q:"Кой природен парк е в Странджа?",o:["ПП Странджа","ПП Витоша","ПП Рила","НП Централен Балкан"],c:0,cat:"Природа"},
-{q:"Какво се добива от Атанасовското езеро?",o:["Морска сол","Нефт","Злато","Мед"],c:0,cat:"Ресурси"},
-{q:"Кой е най-старият град по Черноморието?",o:["Созопол (Аполония)","Несебър","Бургас","Поморие"],c:0,cat:"История"},
-{q:"Коя магистрала свързва София с Бургас?",o:["Тракия","Марица","Хемус","Струма"],c:0,cat:"Транспорт"},
-{q:"Кои области влизат в Югоизточния район?",o:["Бургас, Сливен, Ямбол, Стара Загора","Бургас, Варна, Добрич, Шумен","Пловдив, Хасково, Кърджали, Смолян","Бургас, Варна, Благоевград, Пловдив"],c:0,cat:"Администрация"},
-{q:"Какъв е характерът на крайбрежието южно от Бургас?",o:["Скалисто с малки заливи","Равно и пясъчно","Мангрови гори","Фиорди"],c:0,cat:"Релеф"},
-{q:"Коя долина е известна с розопроизводството?",o:["Казанлъшка (Розова долина)","Тракийска низина","Тунджанска низина","Горнотракийска"],c:0,cat:"Селско стопанство"},
-{q:"Кое Бургаско езеро е най-голямо?",o:["Бургаско (Вая)","Атанасовско","Мандренско","Поморийско"],c:0,cat:"Хидрография"},
-{q:"Какъв вид туризъм е най-развит?",o:["Морски (летен) туризъм","Ски туризъм","Пещерен туризъм","Религиозен туризъм"],c:0,cat:"Туризъм"},
-{q:"Кой полуостров се вдава в Черно море при Несебър?",o:["Несебърски полуостров","Атон","Галиполски","Крим"],c:0,cat:"География"},
-{q:"Кой минерален ресурс се преработва в Нефтохим?",o:["Суров нефт","Каменни въглища","Железна руда","Уран"],c:0,cat:"Ресурси"},
-{q:"Коя река минава през Ямбол?",o:["Тунджа","Марица","Струма","Искър"],c:0,cat:"Хидрография"},
-{q:"Какво е характерно за Казанлък?",o:["Розово масло и военна промишленост","Нефтохимия","Морски курорти","Корабостроене"],c:0,cat:"Промишленост"},
-{q:"С какво е известен Поморие?",o:["Лечебна кал и винарство","Тежка металургия","Ски курорти","Златодобив"],c:0,cat:"Туризъм"},
-{q:"Какъв е основният транспортен възел?",o:["Бургас (жп, пристанище, летище)","Сливен","Ямбол","Стара Загора"],c:0,cat:"Транспорт"},
-{q:"Кои Бургаски езера са лагунен тип?",o:["Атанасовско и Поморийско","Бургаско и Мандренско","Всички","Никое"],c:0,cat:"Хидрография"},
-{q:"Каква е ролята на Бургас за енергетиката?",o:["Нефтопреработка и петролен внос","Ядрена енергетика","Въглищни ТЕЦ","Биогаз"],c:0,cat:"Промишленост"},
-{q:"Кой нос е най-източната точка на България?",o:["Нос Емине","Нос Калиакра","Нос Шабла","Маслен нос"],c:0,cat:"География"},
-// BOSS
-{q:"Кои са основните отрасли в Бургас?",o:["Нефтохимия, хранително-вкусова, рибопреработка","Машиностроене и електроника","Текстил и кожарство","Дървообработка и целулоза"],c:0,cat:"БОС",boss:true},
-{q:"Какво е значението на района за морския транспорт?",o:["Бургас е най-голямото товарно пристанище","Няма значение","Главният порт е в Сливен","Само за риболов"],c:0,cat:"БОС",boss:true},
-{q:"Защо Странджа е важна за биоразнообразието?",o:["Реликтни гори, ендемични видове, уникален микроклимат","Най-високият връх на Балканите","Единствената пустиня","Има действащ вулкан"],c:0,cat:"БОС",boss:true},
-{q:"Какви проблеми за околната среда създава Нефтохим?",o:["Замърсяване на въздуха и водите, риск от аварии","Никакви","Само шумово","Само естетически"],c:0,cat:"БОС",boss:true},
-{q:"Кои фактори определят развитието на туризма?",o:["Черноморско крайбрежие, климат, история, балнеоресурси","Само ски курортите","Тежката индустрия","Близост до Северния полюс"],c:0,cat:"БОС",boss:true}
+const QUESTIONS = [
+ {q:'Кои области влизат в Югоизточния район?',a:['Бургас, Сливен, Стара Загора и Ямбол','Варна, Добрич, Шумен и Търговище','Пловдив, Пазарджик, Смолян и Хасково','Русе, Разград, Силистра и Велико Търново'],c:0,t:'географско положение'},
+ {q:'Кой град е най-големият морски център в Югоизточния район?',a:['Бургас','Сливен','Ямбол','Казанлък'],c:0,t:'селищна мрежа'},
+ {q:'Коя планина е характерна за югоизточната част на района?',a:['Странджа','Рила','Пирин','Осогово'],c:0,t:'природен потенциал'},
+ {q:'Коя низина е важна земеделска територия в района?',a:['Горнотракийска низина','Дунавска равнина','Софийска котловина','Самоковска котловина'],c:0,t:'природен потенциал'},
+ {q:'Коя област има черноморско крайбрежие?',a:['Бургас','Стара Загора','Ямбол','Сливен'],c:0,t:'географско положение'},
+ {q:'Кой икономически отрасъл е особено силно развит по Черноморието?',a:['Туризъм','Добив на уран','Ски туризъм','Океански риболов'],c:0,t:'икономика'},
+ {q:'Кое езеро край Бургас е известно със солници и птици?',a:['Атанасовско езеро','Сребърна','Панчарево','Рабишко езеро'],c:0,t:'природен потенциал'},
+ {q:'Кой курорт е свързан с масов морски туризъм?',a:['Слънчев бряг','Боровец','Пампорово','Банско'],c:0,t:'туризъм'},
+ {q:'Кой град е известен като „Градът на стоте войводи“?',a:['Сливен','Бургас','Ямбол','Айтос'],c:0,t:'селищна мрежа'},
+ {q:'Кое твърдение описва района най-точно?',a:['Има излаз на Черно море и граничи с Турция','Намира се изцяло в Северна България','Няма външна държавна граница','Разположен е само в планинска територия'],c:0,t:'географско положение'},
+ {q:'Кой транспортен фактор е голямо предимство на Бургас?',a:['Морско пристанище','Метро','Речен канал до Дунав','Високопланинска жп линия'],c:0,t:'икономика'},
+ {q:'Кой град е важен център на енергетиката в района?',a:['Стара Загора','Ахтопол','Малко Търново','Карнобат'],c:0,t:'икономика'},
+ {q:'Кой национален парк/природен парк е свързан със Странджа?',a:['Природен парк Странджа','Национален парк Рила','Национален парк Пирин','Природен парк Витоша'],c:0,t:'природен потенциал'},
+ {q:'Кой град е административен център на област Ямбол?',a:['Ямбол','Елхово','Тополовград','Карнобат'],c:0,t:'селищна мрежа'},
+ {q:'Кой град е административен център на област Сливен?',a:['Сливен','Нова Загора','Котел','Твърдица'],c:0,t:'селищна мрежа'},
+ {q:'Кой град е административен център на област Стара Загора?',a:['Стара Загора','Казанлък','Чирпан','Раднево'],c:0,t:'селищна мрежа'},
+ {q:'Кое е ключово природно предимство на Бургаската област?',a:['Излаз на Черно море','Ледници','Високопланински пасища над 2500 м','Големи находища на каменна сол в Родопите'],c:0,t:'природен потенциал'},
+ {q:'Кой отрасъл е свързан с плодородните земи в Горнотракийската низина?',a:['Земеделие','Корабостроене в планините','Добив на нефт от ледници','Ски услуги'],c:0,t:'икономика'},
+ {q:'Кой град в района е известен с розопроизводство в близката Казанлъшка котловина?',a:['Казанлък','Созопол','Царево','Несебър'],c:0,t:'икономика'},
+ {q:'Кое Черноморско селище е известно със стара архитектура и туризъм?',a:['Несебър','Раднево','Гълъбово','Нова Загора'],c:0,t:'туризъм'},
+ {q:'Коя магистрала свързва София с Бургас?',a:['Тракия','Хемус','Струма','Марица'],c:0,t:'транспорт'},
+ {q:'Коя река е важна за южната част на Тракийската низина?',a:['Тунджа','Искър','Осъм','Янтра'],c:0,t:'природен потенциал'},
+ {q:'Коя дейност е типична за крайбрежната зона на района?',a:['Морски туризъм и пристанищна дейност','Добив на въглища под морското дъно от ученици','Алпийско ски обучение','Отглеждане на северни елени'],c:0,t:'икономика'},
+ {q:'Коя област е най-силно свързана с комплекс „Марица-изток“?',a:['Стара Загора','Бургас','Сливен','Ямбол'],c:0,t:'икономика'},
+ {q:'Кой град е важен културно-исторически и туристически център на южното Черноморие?',a:['Созопол','Кнежа','Дупница','Троян'],c:0,t:'туризъм'},
+ {q:'Кое е вярно за демографската ситуация в много малки населени места в района?',a:['Има застаряване и обезлюдяване','Всички села растат много бързо','Няма миграция','Населението е само под 18 години'],c:0,t:'демография'},
+ {q:'Кой град е най-големият в района по население?',a:['Бургас','Ямбол','Сливен','Айтос'],c:0,t:'селищна мрежа'},
+ {q:'Кое е важно предимство за международните връзки на района?',a:['Граница с Турция и излаз на Черно море','Граница с Норвегия','Излаз на Адриатическо море','Разположение в центъра на Дунавската равнина'],c:0,t:'географско положение'},
+ {q:'Коя дейност е свързана с Атанасовското езеро?',a:['Солодобив и наблюдение на птици','Добив на злато','Ски скокове','Подземно метро'],c:0,t:'природен потенциал'},
+ {q:'Коя от изброените е крайморска община/територия в района?',a:['Царево','Самоков','Тетевен','Сандански'],c:0,t:'географско положение'},
+ {q:'Кое е характерно за селищната мрежа?',a:['Има голям морски център и множество по-малки градове','Състои се само от села','Няма областни центрове','Всички градове са над 1 милион жители'],c:0,t:'селищна мрежа'},
+ {q:'Кой ресурс е важен за развитието на туризма?',a:['Море, плажове, културно наследство и природни забележителности','Само пустини','Само ледници','Само вулкани'],c:0,t:'природен потенциал'},
+ {q:'Кой град е свързан с нефтохимическа промишленост?',a:['Бургас','Котел','Елхово','Малко Търново'],c:0,t:'икономика'},
+ {q:'Коя характеристика е риск за някои части на района?',a:['Сезонност на туризма','Полярна нощ','Липса на пътища към България','Постоянни земетресения всеки ден'],c:0,t:'икономика'},
+ {q:'Коя природна област е важна за биоразнообразието?',a:['Странджа','Лудогорието','Беласица извън района','Витоша'],c:0,t:'природен потенциал'},
+ {q:'Коя дейност подпомага икономиката на крайбрежните градове?',a:['Хотелиерство, ресторантьорство и транспорт','Производство на ски лифтове за морето','Добив на диаманти','Отглеждане на пингвини'],c:0,t:'икономика'},
+ {q:'Кое твърдение за Бургас е вярно?',a:['Той е важен транспортен, промишлен и туристически център','Той е най-високият планински град в България','Намира се на Дунав','Няма връзка с Черно море'],c:0,t:'селищна мрежа'},
+ {q:'Бос въпрос: Кои отрасли са силно развити около Бургас?',a:['Пристанищна дейност, туризъм, транспорт и промишленост','Само дърводобив и ски туризъм','Само животновъдство в алпийски пасища','Само производство на космически ракети'],c:0,t:'БОС',boss:true},
+ {q:'Бос въпрос: Защо Югоизточният район има важно транспортно положение?',a:['Заради Черно море, пристанище Бургас, магистрала Тракия и границата с Турция','Защото е изцяло остров','Защото няма пътища','Защото е най-северният район'],c:0,t:'БОС',boss:true},
+ {q:'Финален бос: Кое най-добре обобщава потенциала на района?',a:['Море, пристанища, туризъм, енергетика, земеделие и гранично положение','Само планински ски туризъм','Само минно дело без градове','Само административни услуги'],c:0,t:'ФИНАЛЕН БОС',boss:true}
 ];
 
-// ============================================================
-//  CARDS
-// ============================================================
-const CARDS=[
-{id:'ts',n:'ТУРИСТИЧЕСКИ СЕЗОН',e:'💰',d:'+500 ГеоКредита!',fx:(p)=>{p.credits+=500;return'+500 💰'},r:4},
-{id:'pb',n:'ПРИСТАНИЩЕ БУРГАС',e:'⚓',d:'+300 + Пристанищен бонус',fx:(p)=>{p.credits+=300;p.ports++;return'+300 💰 + ⚓'},r:4},
-{id:'nf',n:'НЕФТОХИМ',e:'🛢️',d:'Удвоява следващата печалба!',fx:(p)=>{p.doubleNext=true;p.resources++;return'🛢️ Следващата ×2!'},r:2},
-{id:'sb',n:'СЛЪНЧЕВ БРЯГ',e:'🏖️',d:'+200 от всеки играч!',fx:(p,ps)=>{let s=0;ps.forEach(x=>{if(x.id!==p.id){let t=Math.min(200,x.credits);x.credits-=t;s+=t}});p.credits+=s;p.tourists++;return`🏖️ +${s} 💰 данък!`},r:1},
-{id:'hk',n:'ХАКЕР',e:'🕵️',d:'Открадни 25% от жертвата!',fx:null,tgt:true,ht:'steal25',r:1},
-{id:'st',n:'БУРЯ В ЧЕРНО МОРЕ',e:'🌪️',d:'Жертвата пропуска ход!',fx:null,tgt:true,ht:'skip',r:2},
-{id:'cn',n:'КОНТРАБАНДА',e:'🚢',d:'+400, но риск -800!',fx:(p)=>{p.credits+=400;p.contrabandActive=true;return'🚢 +400 💰 Риск!'},r:2},
-{id:'sl',n:'АТАНАСОВСКО ЕЗЕРО',e:'🧂',d:'Щит срещу 1 хак!',fx:(p)=>{p.shield++;return'🧂 Щит!'},r:4},
-{id:'hr',n:'РЕМОНТ НА ТРАКИЯ',e:'🚧',d:'-100 за ВСИЧКИ!',fx:(p,ps)=>{ps.forEach(x=>x.credits=Math.max(0,x.credits-100));return'🚧 Всички -100!'},r:3},
-{id:'sd',n:'СТРАНДЖАНСКИ ДУХ',e:'🦅',d:'Имунитет 2 рунда!',fx:(p)=>{p.immunity=2;return'🦅 Имунитет 2 рунда!'},r:1}
+const CARDS = [
+ {id:'season',name:'💰 Туристически сезон',text:'+500 ГеоКредита',target:false},
+ {id:'port',name:'⚓ Пристанище Бургас',text:'+300 на всеки 3 верни отговора до края',target:false},
+ {id:'neftohim',name:'🛢️ Нефтохим',text:'Следващата печалба се удвоява',target:false},
+ {id:'sunny',name:'🏖️ Слънчев бряг',text:'Вземаш +200 от всеки играч',target:false},
+ {id:'hacker',name:'🕵️ Хакер',text:'Избери играч и открадни 25% от кредитите му',target:true},
+ {id:'storm',name:'🌪️ Буря в Черно море',text:'Избери играч: губи следващия въпрос',target:true},
+ {id:'contraband',name:'🚢 Контрабанда',text:'+400, но при следваща грешка губиш 800',target:false},
+ {id:'lake',name:'🧂 Атанасовско езеро',text:'Защита от следващ хак',target:false},
+ {id:'trakia',name:'🚧 Ремонт на магистрала Тракия',text:'Всички губят 100 кредита',target:false},
+ {id:'strandzha',name:'🦅 Странджански дух',text:'Не могат да те хакнат 2 рунда',target:false}
 ];
 
-// ============================================================
-//  SOUND
-// ============================================================
-class Snd{
-constructor(){this.on=true;try{this.c=new(window.AudioContext||window.webkitAudioContext)}catch(e){this.on=false}}
-resume(){if(this.c&&this.c.state==='suspended')this.c.resume()}
-play(t){if(!this.on||!this.c)return;this.resume();let n=this.c.currentTime;
-switch(t){case'ok':this._t([523,659,784],.12,'sine',.3);break;case'no':this._t([330,262],.2,'sawtooth',.15);break;
-case'hack':this._a();break;case'card':this._t([440,554,659,880],.1,'sine',.25);break;
-case'boss':this._t([220,277,220,165],.15,'square',.2);break;case'storm':this._n(.5);break;
-case'win':this._t([523,659,784,1047],.15,'sine',.3);break;case'tick':this._t([800],.03,'sine',.1);break}}
-_t(fs,d,tp,v){let n=this.c.currentTime;fs.forEach((f,i)=>{let o=this.c.createOscillator(),g=this.c.createGain();o.type=tp;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,n+(i+1)*d);o.connect(g);g.connect(this.c.destination);o.start(n+i*d);o.stop(n+(i+1)*d+.05)})}
-_a(){let n=this.c.currentTime;for(let i=0;i<4;i++){let o=this.c.createOscillator(),g=this.c.createGain();o.type='square';o.frequency.value=i%2?600:800;g.gain.value=.15;g.gain.exponentialRampToValueAtTime(.001,n+(i+1)*.1);o.connect(g);g.connect(this.c.destination);o.start(n+i*.1);o.stop(n+(i+1)*.1)}}
-_n(d){let b=this.c.createBuffer(1,this.c.sampleRate*d,this.c.sampleRate),dt=b.getChannelData(0);for(let i=0;i<dt.length;i++)dt[i]=(Math.random()*2-1)*.15;let s=this.c.createBufferSource(),g=this.c.createGain();s.buffer=b;g.gain.value=.2;g.gain.exponentialRampToValueAtTime(.001,this.c.currentTime+d);s.connect(g);g.connect(this.c.destination);s.start()}
-toggle(){this.on=!this.on;document.getElementById('soundBtn').textContent=this.on?'🔊':'🔇'}
-}
-const snd=new Snd;
+const app=document.getElementById('app'), toastBox=document.getElementById('toast');
+const params=new URLSearchParams(location.search);
+let mode=params.get('mode') || params.get('screen') || 'player';
+let room=(params.get('room') || localStorage.getItem('geo_auto_room') || 'GEO10').toUpperCase().replace(/[^A-Z0-9А-Я]/g,'').slice(0,10);
+localStorage.setItem('geo_auto_room',room);
+let playerId=localStorage.getItem('geo_auto_player_id') || crypto.randomUUID(); localStorage.setItem('geo_auto_player_id',playerId);
+let playerName=localStorage.getItem('geo_auto_player_name') || '';
+let state=null, unsub=null, lastAutoAdvance=0;
 
-// ============================================================
-//  SYNC via localStorage + polling
-// ============================================================
-const SYNC_KEY='geo_hack_game';
-const SYNC_EVENTS='geo_hack_events';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>'"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[m]));
+const toast=(msg,ms=2600)=>{toastBox.innerHTML=msg;toastBox.classList.remove('hidden');setTimeout(()=>toastBox.classList.add('hidden'),ms)};
+const roomPath=()=>`geoHackAutoRooms/${room}`;
+const localKey=()=>`geoHackAuto_${room}`;
+const shuffle=arr=>[...arr].sort(()=>Math.random()-.5);
+const rnd=n=>Math.floor(Math.random()*n);
+const defaultState=()=>({room,createdAt:Date.now(),players:{},events:{},online:true});
+const now=()=>Date.now();
 
-function saveState(){try{localStorage.setItem(SYNC_KEY,JSON.stringify(G))}catch(e){}}
-function loadState(){try{let s=localStorage.getItem(SYNC_KEY);return s?JSON.parse(s):null}catch(e){return null}}
-function pushEvent(evt){
-    try{
-        let evts=JSON.parse(localStorage.getItem(SYNC_EVENTS)||'[]');
-        evt._ts=Date.now();evt._id=Math.random().toString(36).substr(2,9);
-        evts.push(evt);
-        if(evts.length>50)evts=evts.slice(-50);
-        localStorage.setItem(SYNC_EVENTS,JSON.stringify(evts));
-    }catch(e){}
-}
-function getEvents(since){
-    try{
-        let evts=JSON.parse(localStorage.getItem(SYNC_EVENTS)||'[]');
-        return evts.filter(e=>e._ts>since);
-    }catch(e){return[]}
+async function readState(){ if(FIREBASE_READY){const s=await get(ref(db,roomPath())); return s.val();} return JSON.parse(localStorage.getItem(localKey())||'null'); }
+async function writeState(s){ if(FIREBASE_READY) return set(ref(db,roomPath()),s); localStorage.setItem(localKey(),JSON.stringify(s)); window.dispatchEvent(new Event('geo-local-change')); }
+async function setPath(path,val){ if(FIREBASE_READY) return set(ref(db,`${roomPath()}/${path}`),val); const s=await readState()||defaultState(); let cur=s; const parts=path.split('/').filter(Boolean); while(parts.length>1){const p=parts.shift();cur[p]=cur[p]||{};cur=cur[p];} cur[parts[0]]=val; await writeState(s); }
+async function patchPath(path,obj){ if(FIREBASE_READY) return update(ref(db,`${roomPath()}/${path}`),obj); const s=await readState()||defaultState(); let cur=s; const parts=path.split('/').filter(Boolean); while(parts.length>1){const p=parts.shift();cur[p]=cur[p]||{};cur=cur[p];} cur[parts[0]]=Object.assign(cur[parts[0]]||{},obj); await writeState(s); }
+async function addEvent(text,kind='good'){ const ev={text,kind,ts:now()}; if(FIREBASE_READY) return push(ref(db,`${roomPath()}/events`),ev); const s=await readState()||defaultState(); s.events=s.events||{}; s.events['e'+now()+Math.random().toString(16).slice(2)]=ev; await writeState(s); }
+function listen(){ if(unsub) unsub(); if(FIREBASE_READY){unsub=onValue(ref(db,roomPath()),snap=>{state=snap.val(); if(!state) initRoom(); else render();});} else {const load=()=>{state=JSON.parse(localStorage.getItem(localKey())||'null'); if(!state) initRoom(); else render();}; window.addEventListener('geo-local-change',load); setInterval(load,900); load();} }
+async function initRoom(){ const s=defaultState(); await writeState(s); state=s; render(); }
+function players(){return Object.entries(state?.players||{}).map(([id,p])=>({id,...p}));}
+function activePlayers(){return players().filter(p=>now()-(p.lastSeen||0)<1000*60*20);}
+function sortedPlayers(){return players().sort((a,b)=>(b.credits||0)-(a.credits||0));}
+function me(){return state?.players?.[playerId]||null;}
+function myQuestion(){const p=me(); return QUESTIONS[Math.min(p?.qIndex||0,QUESTIONS.length-1)];}
+function isFinal(p){return (p?.qIndex||0)>=QUESTIONS.length-5;}
+function playerUrl(){const u=new URL(location.href);u.search=`?mode=player&room=${encodeURIComponent(room)}`;return u.href;}
+function projectorUrl(){const u=new URL(location.href);u.search=`?mode=projector&room=${encodeURIComponent(room)}`;return u.href;}
+function baseWin(q,p){let gain=q.boss?1000:250; if(isFinal(p)) gain*=2; if(p.doubleNext){gain*=2;} return gain;}
+function cleanPatch(patch){Object.keys(patch).forEach(k=>patch[k]===undefined && delete patch[k]); return patch;}
+
+function leaderboardHtml(big=false){const list=sortedPlayers(); if(!list.length)return '<p class="muted">Още няма играчи.</p>'; return list.map((p,i)=>`<div class="leader"><div class="rank">${i+1}</div><div><div class="name">${esc(p.name)}</div><div class="muted">Q${Math.min((p.qIndex||0)+1,QUESTIONS.length)}/${QUESTIONS.length} • 🔥 ${p.streak||0} ${p.shieldRounds>0?'• 🛡️ '+p.shieldRounds:''} ${p.masterHack?'• 💀 master':''}</div></div><div class="score">${p.credits||0}</div></div>`).join('');}
+function eventsHtml(limit=8){const ev=Object.values(state?.events||{}).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,limit); if(!ev.length)return '<p class="muted">Още няма хаквания. Подозрително спокойно е.</p>'; return ev.map(e=>`<div class="event ${e.kind||''}">${esc(e.text)}<div class="muted" style="font-size:12px">${new Date(e.ts).toLocaleTimeString('bg-BG',{hour:'2-digit',minute:'2-digit'})}</div></div>`).join('');}
+
+function render(){
+  if(mode==='projector') return renderProjector();
+  return renderPlayer();
 }
 
-// ============================================================
-//  GAME STATE
-// ============================================================
-let G={
-    code:'',players:[],qi:0,pi:0,totalQ:20,battleStart:15,
-    phase:'lobby',timeLeft:30,questions:[]
+function renderPlayer(){
+  if(!state) return app.innerHTML='<div class="card center">Зареждане...</div>';
+  if(!me()) return renderJoin();
+  heartbeat();
+  const p=me(), q=myQuestion();
+  const done=(p.qIndex||0)>=QUESTIONS.length;
+  const answered=p.answeredAt && now()-p.answeredAt<1800;
+  const skipped=p.skipThis && !answered;
+  app.innerHTML=`<div class="grid">
+    <section class="card col-8">
+      <div class="row space"><h2>📱 ${esc(p.name)}</h2><span class="pill">Стая ${esc(room)}</span></div>
+      <div class="row">
+        <span class="pill">💰 ${p.credits||0}</span><span class="pill">⚓ ${p.ports||0}</span><span class="pill">🏖️ ${p.tourists||0}</span><span class="pill">⛽ ${p.resources||0}</span><span class="pill">🔥 серия ${p.streak||0}</span>${p.shieldRounds>0?`<span class="pill">🛡️ ${p.shieldRounds}</span>`:''}${p.risky?'<span class="pill">🚢 риск</span>':''}${p.doubleNext?'<span class="pill">×2 печалба</span>':''}
+      </div><br>
+      ${done?`<div class="glass center"><h2>🏁 Финал!</h2><p>Ти завърши всички въпроси. Следи класирането на проектора.</p><button class="btn3" onclick="window.restartMe()">🔁 Играй отново</button></div>`:
+      skipped?`<div class="glass center"><h2>🌪️ Буря в Черно море</h2><p>Този въпрос е блокиран. Следващият ще се отвори сам.</p></div>`:
+      `<div class="glass"><span class="pill">${esc(q.t)} ${q.boss?'• БОС ВЪПРОС':''} ${isFinal(p)?'• ⚔️ БИТКА ЗА БУРГАС ×2':''}</span><h2>${esc(q.q)}</h2></div><br>${shuffle(q.a.map((text,i)=>({text,i}))).map(o=>`<button class="answer" onclick="window.answer(${o.i},this)">${esc(o.text)}</button>`).join('')}`}
+    </section>
+    <section class="card col-4"><h2>Твоят резултат</h2><div class="scorebig">${p.credits||0}</div><p class="muted">ГеоКредити</p>${p.masterHack?'<button class="btn2" onclick="window.openMasterHack()">💀 МАСТЪР ХАК</button><br><br>':''}<button class="ghost small" onclick="window.showLinks()">🔗 Линкове за стаята</button></section>
+    <section class="card col-12"><h2>🏆 Класиране</h2>${leaderboardHtml()}</section>
+  </div>`;
+  if(skipped && now()-lastAutoAdvance>2000){ lastAutoAdvance=now(); setTimeout(()=>advanceQuestion(true),1500); }
+}
+
+function renderJoin(){
+  app.innerHTML=`<div class="grid"><section class="card col-7"><h2>Вход като географски хакер</h2><p class="muted">Играта започва автоматично. Няма бутон „старт“, няма церемония, няма червена лента.</p><p>Стая: <b>${esc(room)}</b></p><input id="name" placeholder="Име или хакерски псевдоним"><br><br><button onclick="window.registerPlayer()">⚡ Влизам и започвам</button><br><br><button class="ghost small" onclick="window.changeRoom()">Смени стая</button></section><section class="card col-5"><h2>Проектор</h2><p class="muted">Отвори този линк на компютъра с проектора:</p><div class="linkbox">${esc(projectorUrl())}</div></section></div>`;
+}
+
+function renderProjector(){
+  if(!state) return app.innerHTML='<div class="card center">Зареждане на общия екран...</div>';
+  app.innerHTML=`<div class="grid"><section class="card col-7"><div class="row space"><h2>🖥️ Хакерски радар • ${esc(room)}</h2><span class="pill">${FIREBASE_READY?'online Firebase':'local demo'}</span></div><div class="radar"><span class="dot" style="left:68%;top:56%"></span><span class="dot b" style="left:36%;top:38%"></span><span class="dot" style="left:53%;top:68%"></span><span class="map-label" style="left:66%;top:45%">Бургас ⚓</span><span class="map-label" style="left:34%;top:31%">Сливен</span><span class="map-label" style="left:47%;top:62%">Ямбол</span><span class="map-label" style="left:24%;top:54%">Стара Загора</span></div><h2>⚡ Хаквания и събития</h2>${eventsHtml(10)}<br><button class="ghost small" onclick="window.showLinks()">🔗 Покажи линк за играчи</button></section><section class="card col-5"><h2>🏆 Крайно/текущо класиране</h2>${leaderboardHtml(true)}</section></div>`;
+}
+
+async function heartbeat(){const p=me(); if(!p || now()-(p.lastSeen||0)<15000)return; await patchPath(`players/${playerId}`,{lastSeen:now()});}
+setInterval(()=>{if(mode!=='projector' && me()) heartbeat();},20000);
+
+window.registerPlayer=async()=>{
+  const name=($('#name')?.value||'').trim().slice(0,24);
+  if(!name) return toast('Напиши име или псевдоним.');
+  playerName=name; localStorage.setItem('geo_auto_player_name',name);
+  const p={name,credits:1000,ports:0,tourists:0,resources:0,streak:0,qIndex:0,shieldRounds:0,masterHack:false,doubleNext:false,risky:false,skipThis:false,lastSeen:now(),joinedAt:now()};
+  await setPath(`players/${playerId}`,p);
+  await addEvent(`${name} влезе в мрежата на Югоизточния район.`, 'good');
 };
-let role=null; // 'host' or 'player'
-let myId=null;
-let myName='';
-let lastEventTs=Date.now();
-let timerInt=null;
-let pollInt=null;
 
-function genCode(){let c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r='';for(let i=0;i<4;i++)r+=c[Math.floor(Math.random()*c.length)];return r}
-function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function totalScore(p){return p.credits+(p.ports*300)+(p.tourists*200)+(p.resources*150)}
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
-
-// ============================================================
-//  ROLE SELECT
-// ============================================================
-function goHostSetup(){
-    role='host';
-    G.code=genCode();
-    document.getElementById('gameCodeVal').textContent=G.code;
-    let url=location.href.split('?')[0]+'?code='+G.code;
-    document.getElementById('gameCodeUrl').textContent=url;
-    document.getElementById('qrImg').innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(url)}" style="width:100%;height:100%">`;
-
-    // Count buttons
-    let cb=document.getElementById('countBtns');
-    cb.innerHTML='';
-    for(let n=2;n<=8;n++){
-        let b=document.createElement('button');
-        b.className='count-btn'+(n===4?' active':'');
-        b.textContent=n;
-        b.onclick=()=>{document.querySelectorAll('.count-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderPNames(n)};
-        cb.appendChild(b);
-    }
-    renderPNames(4);
-    show('hostSetupScreen');
-}
-
-let pCount=4;
-function renderPNames(n){
-    pCount=n;
-    let c=document.getElementById('playerNames');c.innerHTML='';
-    const cols=['#00f0ff','#39ff14','#ff006e','#ffd000','#b026ff','#ff6600','#00ff88','#ff4488'];
-    for(let i=0;i<n;i++){
-        let d=document.createElement('div');d.className='pname-row';
-        d.innerHTML=`<span style="color:${cols[i%cols.length]}">H${i+1}</span><input type="text" id="hn${i}" placeholder="Хакер ${i+1}" maxlength="15">`;
-        c.appendChild(d);
-    }
-}
-
-function goPlayerJoin(){
-    role='player';
-    // Check URL for code
-    let p=new URLSearchParams(location.search);
-    let c=p.get('code');
-    if(c)document.getElementById('pJoinCode').value=c;
-    show('playerJoinScreen');
-}
-
-// Auto-detect from URL
-window.addEventListener('DOMContentLoaded',()=>{
-    let p=new URLSearchParams(location.search);
-    if(p.get('code')){goPlayerJoin()}
-});
-
-// ============================================================
-//  HOST: START GAME
-// ============================================================
-function hostStart(){
-    snd.resume();
-    const icons=['🔴','🟢','🔵','🟡','🟣','🟠','⚪','🟤'];
-    G.players=[];
-    for(let i=0;i<pCount;i++){
-        let inp=document.getElementById('hn'+i);
-        let nm=inp&&inp.value.trim()?inp.value.trim():'Хакер '+(i+1);
-        G.players.push({id:i,name:nm,icon:icons[i%icons.length],credits:500,ports:0,tourists:0,resources:0,streak:0,shield:0,immunity:0,doubleNext:false,contrabandActive:false,skipNext:false,cards:[],masterHack:false,correct:0,wrong:0});
-    }
-
-    let reg=shuffle(ALL_Q.filter(q=>!q.boss)).slice(0,15);
-    let boss=shuffle(ALL_Q.filter(q=>q.boss)).slice(0,5);
-    G.questions=reg.concat(boss);
-    G.totalQ=G.questions.length;
-    G.battleStart=reg.length;
-    G.qi=0;G.pi=0;G.phase='playing';G.timeLeft=30;
-
-    saveState();
-    pushEvent({type:'GAME_START',code:G.code,players:G.players.map(p=>({id:p.id,name:p.name,icon:p.icon})),totalQ:G.totalQ});
-
-    show('hostGameScreen');
-    hostShowQuestion();
-}
-
-// ============================================================
-//  HOST: SHOW QUESTION
-// ============================================================
-function hostShowQuestion(){
-    let p=G.players[G.pi];
-
-    // Check skip
-    if(p.skipNext){
-        p.skipNext=false;
-        addHostEvt(`🌪️ ${p.icon} ${p.name} пропуска ход!`,'warn');
-        snd.play('storm');
-        saveState();
-        pushEvent({type:'SKIP',pid:p.id,name:p.name});
-        setTimeout(()=>hostAdvance(),2000);
-        return;
-    }
-
-    let q=G.questions[G.qi];
-    let battle=G.qi>=G.battleStart;
-    let boss=!!q.boss;
-
-    document.getElementById('battleBanner').classList.toggle('active',battle);
-    document.getElementById('hostRound').textContent=`РУНД ${G.qi+1}/${G.totalQ}`;
-    document.getElementById('livePlayer').textContent=`▶ ${p.icon} ${p.name}`;
-    document.getElementById('liveBoss').style.display=boss?'block':'none';
-    document.getElementById('liveCat').textContent=q.cat;
-    document.getElementById('liveQ').textContent=q.q;
-
-    if(boss)snd.play('boss');
-
-    // Answers on host (no highlight yet)
-    let la=document.getElementById('liveAnswers');la.innerHTML='';
-    const lb=['A','B','C','D'];
-    q.o.forEach((o,i)=>{
-        let d=document.createElement('div');d.className='live-ans';d.id='la'+i;
-        d.innerHTML=`<span class="ans-label">${lb[i]}</span>${o}`;
-        la.appendChild(d);
-    });
-
-    G.timeLeft=30;
-    saveState();
-    pushEvent({type:'QUESTION',qi:G.qi,pid:p.id,pname:p.name,picon:p.icon,q:{q:q.q,o:q.o,cat:q.cat,boss:boss},battle:battle,time:30});
-
-    hostStartTimer();
-    renderHostSB();
-}
-
-function hostStartTimer(){
-    clearInterval(timerInt);
-    let el=document.getElementById('liveTimer');
-    el.textContent=G.timeLeft;el.classList.remove('warn');
-    timerInt=setInterval(()=>{
-        G.timeLeft--;el.textContent=G.timeLeft;
-        if(G.timeLeft<=5){el.classList.add('warn');snd.play('tick')}
-        if(G.timeLeft<=0){clearInterval(timerInt);hostHandleAnswer(G.pi,-1)}
-    },1000);
-}
-
-function hostStopTimer(){clearInterval(timerInt)}
-
-// ============================================================
-//  HOST: HANDLE ANSWER
-// ============================================================
-function hostHandleAnswer(pid,chosen){
-    hostStopTimer();
-    let p=G.players.find(x=>x.id===pid);if(!p)return;
-    let q=G.questions[G.qi];
-    let battle=G.qi>=G.battleStart;
-    let boss=!!q.boss;
-    let mult=battle?2:1;
-    let correct=chosen===q.c;
-
-    // Show correct on host
-    let cel=document.getElementById('la'+q.c);if(cel)cel.classList.add('show-correct');
-    if(!correct&&chosen>=0){let wel=document.getElementById('la'+chosen);if(wel)wel.classList.add('show-wrong')}
-
-    let pts=0;
-    if(correct){
-        snd.play('ok');
-        let base=(boss?1000:300)*mult;
-        if(p.doubleNext){base*=2;p.doubleNext=false;addHostEvt(`🛢️ ${p.name}: Нефтохим ×2!`,'bonus')}
-        p.credits+=base;p.streak++;p.correct++;pts=base;
-        if(p.contrabandActive){p.contrabandActive=false;addHostEvt(`🚢 ${p.name}: Контрабанда ОК!`,'bonus')}
-        if(p.streak>=3&&!p.masterHack){p.masterHack=true;addHostEvt(`⚡ ${p.name} МАСТЪР ХАК!`,'hack')}
-        addHostEvt(`✅ ${p.icon} ${p.name}: +${base} 💰`,'bonus');
-
-        // Draw card
-        setTimeout(()=>hostDrawCard(pid),800);
-    } else {
-        snd.play('no');
-        let pen=(boss?500:0)*mult;
-        if(p.contrabandActive){pen+=800;p.contrabandActive=false;addHostEvt(`🚢 ${p.name}: Контрабанда ПРОВАЛ! -800!`,'warn')}
-        p.credits=Math.max(0,p.credits-pen);p.streak=0;p.masterHack=false;p.wrong++;pts=-pen;
-        addHostEvt(`❌ ${p.icon} ${p.name}: -${pen} 💰`,'warn');
-
-        // GPS Error 20%
-        if(Math.random()<.2&&chosen>=0){
-            hostGPSError(p);
-        }
-    }
-
-    saveState();
-    pushEvent({type:'RESULT',pid:pid,correct:correct,pts:pts,correctAns:q.o[q.c],gps:false});
-    renderHostSB();
-
-    // Auto next after delay (if no card modal / GPS)
-    if(correct){
-        // Wait for card
-    } else if(Math.random()>=.2||chosen<0){
-        setTimeout(()=>hostAdvance(),2500);
-    }
-}
-
-function hostGPSError(p){
-    snd.play('storm');
-    document.getElementById('gpsOverlay').classList.add('show');
-    let goLast=Math.random()<.5;
-    setTimeout(()=>{
-        document.getElementById('gpsOverlay').classList.remove('show');
-        if(goLast){let mn=Math.min(...G.players.map(x=>x.credits));p.credits=mn;addHostEvt(`📡 GPS! ${p.name} → последно място!`,'warn')}
-        else{p.credits=Math.max(0,p.credits-200);addHostEvt(`📡 GPS! ${p.name} -200!`,'warn')}
-        saveState();renderHostSB();
-        setTimeout(()=>hostAdvance(),1500);
-    },1500);
-}
-
-// ============================================================
-//  HOST: CARDS
-// ============================================================
-function hostDrawCard(pid){
-    let p=G.players.find(x=>x.id===pid);if(!p)return;
-    let tw=CARDS.reduce((s,c)=>s+c.r,0);
-    let r=Math.random()*tw;let card=CARDS[0];
-    for(let c of CARDS){r-=c.r;if(r<=0){card=c;break}}
-    snd.play('card');
-    p.cards.push({n:card.n,e:card.e});
-
-    if(card.tgt){
-        // Show target selection on host
-        let box=document.getElementById('cardModalBox');
-        let tgts='<div class="hack-targets">';
-        G.players.forEach(t=>{
-            if(t.id!==pid){
-                let sh=t.shield>0||t.immunity>0;
-                tgts+=`<button class="hack-tgt-btn" onclick="hostExecHack('${card.ht}',${pid},${t.id})" ${sh?'style="opacity:.5"':''}>${t.icon} ${t.name} (${t.credits}💰) ${sh?'🧂 ЗАЩИТЕН':''}</button>`;
-            }
-        });
-        tgts+='</div>';
-        box.innerHTML=`
-            <div class="card-anim">${card.e}</div>
-            <div class="card-title">${card.n}</div>
-            <div class="card-desc">${card.d}</div>
-            <h4 style="color:var(--neon-pink);font-family:'Orbitron',monospace;font-size:.8rem;margin:8px 0">ИЗБЕРИ ЖЕРТВА (${p.name}):</h4>
-            ${tgts}
-            <button class="btn btn-small" style="margin-top:10px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)" onclick="hostSkipCard()">Пропусни</button>
-        `;
-        document.getElementById('cardModal').classList.add('show');
-    } else {
-        let msg=card.fx(p,G.players);
-        addHostEvt(`${card.e} ${p.name}: ${msg}`,'bonus');
-        pushEvent({type:'CARD',pid:pid,card:card.n,emoji:card.e,msg:msg});
-        saveState();renderHostSB();
-        setTimeout(()=>hostAdvance(),2000);
-    }
-}
-
-function hostExecHack(ht,atkId,tgtId){
-    let atk=G.players.find(x=>x.id===atkId);
-    let tgt=G.players.find(x=>x.id===tgtId);
-    if(tgt.shield>0){tgt.shield--;addHostEvt(`🧂 ${tgt.name} блокира!`,'info');snd.play('ok');document.getElementById('cardModal').classList.remove('show');saveState();renderHostSB();setTimeout(()=>hostAdvance(),1500);return}
-    if(tgt.immunity>0){addHostEvt(`🦅 ${tgt.name} имунизиран!`,'info');snd.play('ok');document.getElementById('cardModal').classList.remove('show');saveState();renderHostSB();setTimeout(()=>hostAdvance(),1500);return}
-    snd.play('hack');
-    if(ht==='steal25'){let s=Math.floor(tgt.credits*.25);tgt.credits-=s;atk.credits+=s;addHostEvt(`🕵️ ${atk.name} открадна ${s}💰 от ${tgt.name}!`,'hack');pushEvent({type:'HACK',atk:atk.name,tgt:tgt.name,stolen:s})}
-    else if(ht==='skip'){tgt.skipNext=true;addHostEvt(`🌪️ ${tgt.name} ще пропусне ход!`,'hack');pushEvent({type:'HACK',atk:atk.name,tgt:tgt.name,skip:true})}
-    document.getElementById('cardModal').classList.remove('show');
-    flashSB(tgtId);
-    saveState();renderHostSB();
-    setTimeout(()=>hostAdvance(),1500);
-}
-
-function hostSkipCard(){
-    document.getElementById('cardModal').classList.remove('show');
-    setTimeout(()=>hostAdvance(),1000);
-}
-
-// ============================================================
-//  HOST: MASTER HACK (from scoreboard)
-// ============================================================
-function hostMasterHack(atkId,tgtId){
-    let atk=G.players.find(x=>x.id===atkId);
-    let tgt=G.players.find(x=>x.id===tgtId);
-    if(tgt.shield>0){tgt.shield--;addHostEvt(`🧂 ${tgt.name} блокира МАСТЪР ХАК!`,'info');saveState();renderHostSB();return}
-    if(tgt.immunity>0){addHostEvt(`🦅 ${tgt.name} имунизиран!`,'info');saveState();renderHostSB();return}
-    let s=Math.floor(tgt.credits*.3);tgt.credits-=s;atk.credits+=s;
-    snd.play('hack');
-    addHostEvt(`⚡ МАСТЪР ХАК! ${atk.name} → ${tgt.name}: ${s}💰`,'hack');
-    pushEvent({type:'MASTER_HACK',atk:atk.name,tgt:tgt.name,stolen:s});
-    atk.masterHack=false;atk.streak=0;
-    flashSB(tgtId);
-    saveState();renderHostSB();
-}
-
-// ============================================================
-//  HOST: ADVANCE / NEXT / END
-// ============================================================
-function hostAdvance(){
-    G.players.forEach(p=>{if(p.immunity>0)p.immunity--});
-    G.pi++;
-    if(G.pi>=G.players.length){G.pi=0;G.qi++;if(G.qi>=G.totalQ){hostEnd();return}}
-    saveState();
-    hostShowQuestion();
-}
-
-function hostNext(){hostStopTimer();hostAdvance()}
-function hostEnd(){
-    G.phase='ended';hostStopTimer();
-    document.getElementById('battleBanner').classList.remove('active');
-    snd.play('win');
-    pushEvent({type:'GAME_END'});
-    saveState();
-    showResults();
-}
-
-// ============================================================
-//  HOST: SCOREBOARD
-// ============================================================
-function renderHostSB(){
-    let el=document.getElementById('hostScoreboard');
-    let sorted=[...G.players].sort((a,b)=>totalScore(b)-totalScore(a));
-    el.innerHTML=sorted.map((p,i)=>{
-        let cur=p.id===G.players[G.pi]?.id;
-        return`<div class="sb-item ${cur?'active-player':''}" id="sb${p.id}">
-            <div class="sb-name">${i===0?'👑':''} ${p.icon} ${p.name} ${p.shield>0?'🧂':''} ${p.immunity>0?'🦅':''} ${p.masterHack?'⚡':''}</div>
-            <div class="sb-stats">
-                <span class="sb-stat s-credits">💰${p.credits}</span>
-                <span class="sb-stat s-ports">⚓${p.ports}</span>
-                <span class="sb-stat s-tourists">🏖️${p.tourists}</span>
-                <span class="sb-stat s-resources">⛽${p.resources}</span>
-            </div>
-            ${p.streak>=2?`<div class="sb-extra">🔥 Серия: ${p.streak}</div>`:''}
-            ${p.contrabandActive?'<div class="sb-extra">🚢 Контрабанда!</div>':''}
-            ${p.masterHack?`<div style="margin-top:4px">${G.players.filter(t=>t.id!==p.id).map(t=>`<button class="btn btn-danger btn-small" style="padding:3px 6px;font-size:.55rem;margin:1px" onclick="hostMasterHack(${p.id},${t.id})">⚡${t.name}</button>`).join('')}</div>`:''}
-        </div>`;
-    }).join('');
-}
-
-function flashSB(pid){let el=document.getElementById('sb'+pid);if(el){el.classList.add('hacked');setTimeout(()=>el.classList.remove('hacked'),2000)}}
-
-function addHostEvt(msg,type='info'){
-    let el=document.getElementById('hostEvents');
-    let d=document.createElement('div');d.className=`evt evt-${type}`;d.textContent=msg;
-    el.insertBefore(d,el.firstChild);
-    while(el.children.length>15)el.removeChild(el.lastChild);
-}
-
-// ============================================================
-//  PLAYER: JOIN
-// ============================================================
-function playerJoin(){
-    snd.resume();
-    let name=document.getElementById('pJoinName').value.trim();
-    let code=document.getElementById('pJoinCode').value.trim().toUpperCase();
-    let st=document.getElementById('joinStatus');
-
-    if(!name){st.className='join-status join-error';st.textContent='❌ Въведи име!';return}
-    if(!code){st.className='join-status join-error';st.textContent='❌ Въведи код!';return}
-
-    myName=name;
-
-    // Try to find game
-    let state=loadState();
-    if(!state||state.code!==code){
-        st.className='join-status join-error';st.textContent='❌ Грешен код или играта не е стартирана! Изчакай хоста.';
-        // Start polling for game start
-        startPlayerPoll(code);
-        return;
-    }
-
-    // Find my player slot (by matching name or assigning first available)
-    myId=findMySlot(state,name);
-    if(myId===null){st.className='join-status join-error';st.textContent='❌ Всички места са заети!';return}
-
-    st.className='join-status join-connected';st.textContent=`✅ Свързан като ${state.players[myId].icon} ${state.players[myId].name}!`;
-
-    document.getElementById('pDispName').textContent=`${state.players[myId].icon} ${state.players[myId].name}`;
-    document.getElementById('pDispCode').textContent=`КОД: ${code}`;
-
-    setTimeout(()=>{show('playerGameScreen');startPlayerPoll(code)},800);
-}
-
-function findMySlot(state,name){
-    // Try exact name match first
-    let match=state.players.find(p=>p.name.toLowerCase()===name.toLowerCase());
-    if(match)return match.id;
-    // Otherwise assign to first unmatched
-    // For simplicity, just use the name as-is and find closest
-    for(let p of state.players){
-        if(p.name.toLowerCase()===name.toLowerCase())return p.id;
-    }
-    // If no exact match, assign to first player slot
-    // Try partial match
-    for(let p of state.players){
-        if(p.name.toLowerCase().includes(name.toLowerCase().substring(0,3)))return p.id;
-    }
-    // Just assign first slot
-    return 0;
-}
-
-// ============================================================
-//  PLAYER: POLL FOR UPDATES
-// ============================================================
-function startPlayerPoll(code){
-    clearInterval(pollInt);
-    lastEventTs=Date.now()-5000; // Get recent events
-
-    pollInt=setInterval(()=>{
-        let state=loadState();
-        if(!state)return;
-        if(state.code!==code)return;
-
-        // If we haven't joined yet and game started
-        if(myId===null){
-            myId=findMySlot(state,myName);
-            if(myId!==null){
-                document.getElementById('pDispName').textContent=`${state.players[myId].icon} ${state.players[myId].name}`;
-                document.getElementById('pDispCode').textContent=`КОД: ${code}`;
-                let st=document.getElementById('joinStatus');
-                st.className='join-status join-connected';st.textContent=`✅ Свързан!`;
-                show('playerGameScreen');
-            }
-        }
-
-        if(myId===null)return;
-
-        // Process new events
-        let newEvts=getEvents(lastEventTs);
-        newEvts.forEach(evt=>{
-            if(evt._ts<=lastEventTs)return;
-            lastEventTs=evt._ts;
-            processPlayerEvent(evt,state);
-        });
-
-        // Always update stats
-        let me=state.players.find(p=>p.id===myId);
-        if(me)renderPlayerStats(me);
-
-        // Check if game ended
-        if(state.phase==='ended'){
-            G=state;
-            show('resultsScreen');
-            showResults();
-            clearInterval(pollInt);
-        }
-    },500);
-}
-
-let currentQI=-1;
-let playerAnswered=false;
-
-function processPlayerEvent(evt,state){
-    switch(evt.type){
-        case 'QUESTION':
-            currentQI=evt.qi;
-            playerAnswered=false;
-            let isMyTurn=evt.pid===myId;
-
-            document.getElementById('yourTurnBar').classList.toggle('show',isMyTurn);
-
-            let w=document.getElementById('pWaiting');
-            let qc=document.getElementById('pQContent');
-
-            if(isMyTurn){
-                w.style.display='none';
-                qc.style.display='block';
-                document.getElementById('pBoss').style.display=evt.q.boss?'block':'none';
-                document.getElementById('pCat').textContent=evt.q.cat;
-                document.getElementById('pQText').textContent=evt.q.q;
-                document.getElementById('pResult').className='p-result';
-                document.getElementById('pResult').textContent='';
-                document.getElementById('pPts').className='p-pts';
-                document.getElementById('pPts').textContent='';
-
-                let ag=document.getElementById('pAnswers');ag.innerHTML='';
-                const lb=['A','B','C','D'];
-                evt.q.o.forEach((o,i)=>{
-                    let b=document.createElement('button');b.className='p-ans';b.id='pa'+i;
-                    b.innerHTML=`<span class="ans-label">${lb[i]}</span>${o}`;
-                    b.onclick=()=>playerAnswer(i);
-                    ag.appendChild(b);
-                });
-
-                startPlayerTimer(evt.time||30);
-                if(evt.q.boss)snd.play('boss');
-            } else {
-                w.style.display='flex';
-                qc.style.display='none';
-                document.getElementById('pWaitText').textContent=`⏳ Ход на ${evt.picon} ${evt.pname}`;
-                stopPlayerTimer();
-            }
-            break;
-
-        case 'RESULT':
-            if(evt.pid===myId){
-                stopPlayerTimer();
-                let rd=document.getElementById('pResult');
-                let pp=document.getElementById('pPts');
-                if(evt.correct){
-                    rd.className='p-result ok';rd.textContent=`✅ Правилно!`;
-                    pp.className='p-pts pts-plus';pp.textContent=`+${evt.pts} 💰`;
-                    snd.play('ok');
-                } else {
-                    rd.className='p-result fail';rd.textContent=`❌ Грешно! (${evt.correctAns})`;
-                    if(evt.pts<0){pp.className='p-pts pts-minus';pp.textContent=`${evt.pts} 💰`}
-                    snd.play('no');
-                }
-                document.querySelectorAll('.p-ans').forEach(b=>b.classList.add('locked'));
-                document.getElementById('yourTurnBar').classList.remove('show');
-            }
-            break;
-
-        case 'CARD':
-            if(evt.pid===myId){
-                addPlayerToast(`${evt.emoji} ${evt.msg}`);
-                let me=state.players.find(p=>p.id===myId);
-                if(me)renderPlayerCards(me);
-            }
-            break;
-
-        case 'HACK':
-            if(evt.tgt===myName){snd.play('hack');addPlayerToast(`🕵️ ${evt.atk} те хакна! -${evt.stolen||0}💰`)}
-            if(evt.atk===myName)addPlayerToast(`🕵️ Хакна ${evt.tgt}! +${evt.stolen||0}💰`);
-            break;
-
-        case 'MASTER_HACK':
-            if(evt.tgt===myName){snd.play('hack');addPlayerToast(`⚡ МАСТЪР ХАК от ${evt.atk}! -${evt.stolen}💰`)}
-            break;
-
-        case 'SKIP':
-            if(evt.pid===myId){snd.play('storm');addPlayerToast(`🌪️ Пропускаш ход!`)}
-            break;
-
-        case 'GAME_END':
-            G=state;show('resultsScreen');showResults();clearInterval(pollInt);
-            break;
-    }
-}
-
-// ============================================================
-//  PLAYER: ANSWER
-// ============================================================
-function playerAnswer(chosen){
-    if(playerAnswered)return;
-    playerAnswered=true;
-    document.querySelectorAll('.p-ans').forEach(b=>b.classList.add('locked'));
-    stopPlayerTimer();
-    document.getElementById('yourTurnBar').classList.remove('show');
-
-    // Find current question to check locally
-    let state=loadState();
-    if(!state)return;
-    let q=state.questions[currentQI];
-    if(!q)return;
-
-    let correct=chosen===q.c;
-
-    // Show on player immediately
-    let cel=document.getElementById('pa'+q.c);if(cel)cel.classList.add('correct');
-    if(!correct){let wel=document.getElementById('pa'+chosen);if(wel)wel.classList.add('wrong')}
-
-    // Tell host (via event)
-    pushEvent({type:'PLAYER_ANSWER',pid:myId,qi:currentQI,chosen:chosen});
-
-    // Host will process this
-    // But since host polls too, we need host to catch it
-    // In single-device mode, we call host directly
-    if(role==='host'){
-        // Already handled
-    }
-}
-
-// HOST: poll for player answers
-function startHostAnswerPoll(){
-    // Already handled via hostHandleAnswer when player is on same device
-    // For cross-device, host polls events
-    setInterval(()=>{
-        if(G.phase!=='playing')return;
-        let evts=getEvents(lastEventTs);
-        evts.forEach(evt=>{
-            if(evt._ts<=lastEventTs)return;
-            lastEventTs=evt._ts;
-            if(evt.type==='PLAYER_ANSWER'&&evt.qi===G.qi&&evt.pid===G.players[G.pi]?.id){
-                hostHandleAnswer(evt.pid,evt.chosen);
-            }
-        });
-    },300);
-}
-
-// ============================================================
-//  PLAYER: TIMER
-// ============================================================
-let pTimerInt=null;
-let pTimeLeft=30;
-
-function startPlayerTimer(t){
-    pTimeLeft=t;clearInterval(pTimerInt);
-    let el=document.getElementById('pTimer');
-    el.textContent=pTimeLeft;el.classList.remove('warn');
-    pTimerInt=setInterval(()=>{
-        pTimeLeft--;el.textContent=pTimeLeft;
-        if(pTimeLeft<=5){el.classList.add('warn');snd.play('tick')}
-        if(pTimeLeft<=0){clearInterval(pTimerInt);if(!playerAnswered){playerAnswer(-1)}}
-    },1000);
-}
-function stopPlayerTimer(){clearInterval(pTimerInt)}
-
-// ============================================================
-//  PLAYER: UI
-// ============================================================
-function renderPlayerStats(p){
-    let el=document.getElementById('pStats');
-    el.innerHTML=`
-        <span class="p-pill" style="background:rgba(255,208,0,.12);color:var(--neon-yellow)">💰 <b>${p.credits}</b></span>
-        <span class="p-pill" style="background:rgba(0,240,255,.12);color:var(--neon-blue)">⚓ <b>${p.ports}</b></span>
-        <span class="p-pill" style="background:rgba(255,0,110,.12);color:var(--neon-pink)">🏖️ <b>${p.tourists}</b></span>
-        <span class="p-pill" style="background:rgba(57,255,20,.12);color:var(--neon-green)">⛽ <b>${p.resources}</b></span>
-        ${p.shield>0?`<span class="p-pill" style="background:rgba(255,208,0,.2);color:var(--neon-yellow)">🧂 ${p.shield}</span>`:''}
-        ${p.immunity>0?`<span class="p-pill" style="background:rgba(176,38,255,.2);color:var(--neon-purple)">🦅 ${p.immunity}</span>`:''}
-        ${p.streak>=2?`<span class="p-pill" style="background:rgba(255,102,0,.12);color:var(--neon-orange)">🔥 ${p.streak}</span>`:''}
-    `;
-}
-
-function renderPlayerCards(p){
-    let el=document.getElementById('pCardList');
-    if(!p.cards||p.cards.length===0){el.innerHTML='<p style="color:rgba(255,255,255,.3);font-size:.7rem;text-align:center">Няма карти</p>';return}
-    el.innerHTML=p.cards.map(c=>`<div class="p-card-item"><span class="ce">${c.e}</span><span class="cn">${c.n}</span></div>`).join('');
-}
-
-function addPlayerToast(msg){
-    let d=document.createElement('div');
-    d.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);padding:8px 14px;border-radius:8px;font-size:.75rem;z-index:800;background:rgba(176,38,255,.2);border:1px solid rgba(176,38,255,.4);color:var(--neon-purple);animation:fadeIn .3s ease;max-width:90%;text-align:center';
-    d.textContent=msg;
-    document.body.appendChild(d);
-    setTimeout(()=>{if(d.parentNode)d.parentNode.removeChild(d)},3000);
-}
-
-// ============================================================
-//  RESULTS
-// ============================================================
-function showResults(){
-    let sorted=[...G.players].sort((a,b)=>totalScore(b)-totalScore(a));
-    let w=sorted[0];
-    document.getElementById('winnerName').textContent=`${w.icon} ${w.name}`;
-    snd.play('win');
-    let r=document.getElementById('finalRankings');
-    r.innerHTML=sorted.map((p,i)=>{
-        let m=['🥇','🥈','🥉'];
-        let medal=i<3?m[i]:`${i+1}.`;
-        return`<div class="rank-item"><span class="rank-pos">${medal}</span><span class="rank-name">${p.icon} ${p.name}</span><span class="rank-score">${totalScore(p)} 💰</span></div>
-        <div class="rank-details">💰${p.credits} ⚓${p.ports} 🏖️${p.tourists} ⛽${p.resources} ✅${p.correct} ❌${p.wrong}</div>`;
-    }).join('');
-    show('resultsScreen');
-}
-
-// ============================================================
-//  INIT: Start host answer polling if host
-// ============================================================
-// On host start, also begin polling for player answers
-let origHostStart=hostStart;
-hostStart=function(){
-    origHostStart();
-    lastEventTs=Date.now();
-    startHostAnswerPoll();
+window.answer=async(choice,btn)=>{
+  const p=me(); if(!p)return; const q=myQuestion();
+  document.querySelectorAll('.answer').forEach(b=>b.disabled=true);
+  const correct=choice===q.c;
+  btn.classList.add(correct?'correct':'wrong');
+  let patch={lastSeen:now(),answeredAt:now(),skipThis:false};
+  if(correct){
+    let gain=baseWin(q,p);
+    let bonusPort=(p.ports||0)>0 && ((p.qIndex||0)+1)%3===0 ? (p.ports||0)*300 : 0;
+    gain+=bonusPort;
+    patch.credits=(p.credits||0)+gain;
+    patch.streak=(p.streak||0)+1;
+    patch.doubleNext=false;
+    patch.risky=false;
+    if((patch.streak||0)>=3){patch.masterHack=true;}
+    if(p.shieldRounds>0) patch.shieldRounds=Math.max(0,(p.shieldRounds||0)-1);
+    await patchPath(`players/${playerId}`,cleanPatch(patch));
+    await addEvent(`${p.name} отговори вярно и спечели ${gain} кредита.`, 'good');
+    setTimeout(()=>drawCard(),650);
+  }else{
+    let loss=q.boss?500:150;
+    if(p.risky) loss+=800;
+    if(Math.random()<0.35){ loss+=200; await addEvent(`GPS ERROR при ${p.name}: системата го изпрати към географския хаос. -200`, 'bad'); }
+    patch.credits=Math.max(0,(p.credits||0)-loss);
+    patch.streak=0; patch.risky=false; patch.doubleNext=false;
+    if(p.shieldRounds>0) patch.shieldRounds=Math.max(0,(p.shieldRounds||0)-1);
+    await patchPath(`players/${playerId}`,cleanPatch(patch));
+    await addEvent(`${p.name} сбърка и загуби ${loss} кредита.`, 'bad');
+    setTimeout(()=>advanceQuestion(false),1700);
+  }
 };
+
+async function drawCard(){
+  const card=CARDS[rnd(CARDS.length)];
+  showCard(card);
+}
+function showCard(card){
+  document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="cardModal"><div class="modal-box center"><h2>${esc(card.name)}</h2><p>${esc(card.text)}</p>${card.target?'<button class="btn2" onclick="window.chooseTarget(\''+card.id+'\')">Избери кого да хакнеш</button>':'<button onclick="window.applyCard(\''+card.id+'\')">Приеми наградата</button>'}</div></div>`);
+}
+window.applyCard=async(cardId)=>{
+  document.getElementById('cardModal')?.remove();
+  const p=me(); if(!p)return;
+  if(cardId==='season'){await patchPath(`players/${playerId}`,{credits:(p.credits||0)+500,tourists:(p.tourists||0)+1}); await addEvent(`${p.name} изтегли „Туристически сезон“: +500.`, 'good');}
+  if(cardId==='port'){await patchPath(`players/${playerId}`,{ports:(p.ports||0)+1}); await addEvent(`${p.name} активира „Пристанище Бургас“.`, 'good');}
+  if(cardId==='neftohim'){await patchPath(`players/${playerId}`,{doubleNext:true,resources:(p.resources||0)+1}); await addEvent(`${p.name} активира „Нефтохим“: следваща печалба ×2.`, 'good');}
+  if(cardId==='contraband'){await patchPath(`players/${playerId}`,{credits:(p.credits||0)+400,risky:true}); await addEvent(`${p.name} пусна „Контрабанда“: +400, но системата го гледа лошо.`, 'good');}
+  if(cardId==='lake'){await patchPath(`players/${playerId}`,{shieldRounds:Math.max(p.shieldRounds||0,1)}); await addEvent(`${p.name} получи защита от Атанасовското езеро.`, 'good');}
+  if(cardId==='strandzha'){await patchPath(`players/${playerId}`,{shieldRounds:Math.max(p.shieldRounds||0,2)}); await addEvent(`${p.name} е пазен от Странджански дух за 2 рунда.`, 'good');}
+  if(cardId==='trakia'){await globalLose(100,`${p.name} изтегли „Ремонт на Тракия“: всички губят 100.`);}
+  if(cardId==='sunny'){await sunnySteal(p);}
+  setTimeout(()=>advanceQuestion(false),900);
+};
+
+async function sunnySteal(p){
+  const s=await readState(); const ps=s.players||{}; let total=0;
+  for(const [id,x] of Object.entries(ps)){ if(id!==playerId){const take=Math.min(200,x.credits||0); ps[id].credits=(x.credits||0)-take; total+=take;} }
+  ps[playerId].credits=(ps[playerId].credits||0)+total;
+  await writeState(s); await addEvent(`${p.name} пусна „Слънчев бряг“ и взе общо ${total} кредита от всички.`, 'bad');
+}
+async function globalLose(amount,msg){
+  const s=await readState(); for(const p of Object.values(s.players||{})){p.credits=Math.max(0,(p.credits||0)-amount);} await writeState(s); await addEvent(msg,'bad');
+}
+
+window.chooseTarget=(cardId)=>{
+  document.getElementById('cardModal')?.remove();
+  const list=activePlayers().filter(p=>p.id!==playerId);
+  if(!list.length){toast('Няма друг активен играч за хакване. Киберсамота.'); setTimeout(()=>advanceQuestion(false),900); return;}
+  document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="targetModal"><div class="modal-box"><h2>Избери жертва</h2><p class="muted">Хакването е образователно. Почти.</p>${list.map(p=>`<button class="wide btn2" onclick="window.applyTargetCard('${cardId}','${p.id}')">${esc(p.name)} — 💰 ${p.credits||0} ${p.shieldRounds>0?'🛡️':''}</button><br><br>`).join('')}<button class="ghost" onclick="document.getElementById('targetModal').remove(); window.advanceQuestion(false)">Пропусни</button></div></div>`);
+};
+window.applyTargetCard=async(cardId,targetId)=>{
+  document.getElementById('targetModal')?.remove();
+  const s=await readState(); const attacker=s.players?.[playerId], victim=s.players?.[targetId]; if(!attacker||!victim)return;
+  if((victim.shieldRounds||0)>0){ victim.shieldRounds=Math.max(0,(victim.shieldRounds||0)-1); await writeState(s); await addEvent(`${attacker.name} опита хак срещу ${victim.name}, но защитата го спря.`, 'bad'); setTimeout(()=>advanceQuestion(false),1000); return; }
+  if(cardId==='hacker'){
+    const take=Math.floor((victim.credits||0)*0.25); victim.credits=(victim.credits||0)-take; attacker.credits=(attacker.credits||0)+take;
+    await writeState(s); await addEvent(`${attacker.name} хакна ${victim.name} и открадна ${take} кредита.`, 'bad');
+  }
+  if(cardId==='storm'){
+    victim.skipThis=true; await writeState(s); await addEvent(`${attacker.name} изпрати буря към ${victim.name}. Следващият му въпрос е блокиран.`, 'bad');
+  }
+  setTimeout(()=>advanceQuestion(false),1000);
+};
+
+window.openMasterHack=()=>{
+  const list=activePlayers().filter(p=>p.id!==playerId);
+  if(!list.length)return toast('Няма кого да удариш с МАСТЪР ХАК.');
+  document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="masterModal"><div class="modal-box"><h2>💀 МАСТЪР ХАК</h2><p class="muted">Кради 35% от кредитите. Ако жертвата има защита, тя пада.</p>${list.map(p=>`<button class="wide danger" onclick="window.applyMasterHack('${p.id}')">${esc(p.name)} — 💰 ${p.credits||0} ${p.shieldRounds>0?'🛡️':''}</button><br><br>`).join('')}<button class="ghost" onclick="document.getElementById('masterModal').remove()">Отказ</button></div></div>`);
+};
+window.applyMasterHack=async(targetId)=>{
+  document.getElementById('masterModal')?.remove();
+  const s=await readState(); const a=s.players?.[playerId], v=s.players?.[targetId]; if(!a||!v)return;
+  a.masterHack=false;
+  if((v.shieldRounds||0)>0){v.shieldRounds=Math.max(0,(v.shieldRounds||0)-1); await writeState(s); await addEvent(`${a.name} пусна МАСТЪР ХАК срещу ${v.name}, но удари защитна стена.`, 'bad'); return;}
+  const take=Math.floor((v.credits||0)*0.35); v.credits=(v.credits||0)-take; a.credits=(a.credits||0)+take;
+  await writeState(s); await addEvent(`💀 МАСТЪР ХАК: ${a.name} открадна ${take} кредита от ${v.name}.`, 'bad');
+};
+
+async function advanceQuestion(wasSkip){
+  const p=me(); if(!p)return;
+  const next=Math.min((p.qIndex||0)+1,QUESTIONS.length);
+  await patchPath(`players/${playerId}`,{qIndex:next,answeredAt:0,skipThis:false,lastSeen:now()});
+}
+window.advanceQuestion=advanceQuestion;
+window.restartMe=async()=>{const p=me(); if(!p)return; await patchPath(`players/${playerId}`,{credits:1000,ports:0,tourists:0,resources:0,streak:0,qIndex:0,shieldRounds:0,masterHack:false,doubleNext:false,risky:false,skipThis:false,answeredAt:0}); await addEvent(`${p.name} рестартира играта си.`, 'good');};
+window.changeRoom=()=>{const r=prompt('Код на стаята:',room); if(!r)return; room=r.toUpperCase().replace(/[^A-Z0-9А-Я]/g,'').slice(0,10)||'GEO10'; localStorage.setItem('geo_auto_room',room); location.search=`?mode=player&room=${encodeURIComponent(room)}`;};
+window.showLinks=()=>{document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="links"><div class="modal-box"><h2>Линкове за стаята ${esc(room)}</h2><p>Играчи:</p><div class="linkbox">${esc(playerUrl())}</div><p>Проектор:</p><div class="linkbox">${esc(projectorUrl())}</div><br><button onclick="document.getElementById('links').remove()">OK</button></div></div>`)};
+
+listen();
 </script>
 </body>
 </html>
